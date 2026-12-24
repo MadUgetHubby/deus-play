@@ -1,0 +1,1981 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEUS</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#f3ecdd;--dim:#a39c8c;--gold:#ffd67a;--panel:rgba(10,9,18,.88);--line:rgba(255,214,122,.22);--btn:#1d1a2b;--btnh:#2c2742;--paper:#f1e6c8;--paperInk:#2b2112;--verse:#8a2b10}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;overflow:hidden}
+#gl{position:fixed;inset:0;display:block;touch-action:none}
+#gl.nocursor{cursor:none}
+button,select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{cursor:pointer}button:hover{background:var(--btnh)}button.on{border-color:var(--gold);color:var(--gold)}
+button.primary{background:#5a4512;border-color:var(--gold);color:#fff3cf}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+#intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:16px;cursor:pointer;z-index:3}
+#hint{color:#555;letter-spacing:.4em;font-size:13px;animation:breath 3s ease-in-out infinite}
+@keyframes breath{50%{color:#999}}
+#title{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 8px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0) 26%,rgba(0,0,0,0) 58%,rgba(0,0,0,.72))}
+#title h1{font-size:clamp(52px,12vw,124px);margin:0;letter-spacing:.25em;padding-left:.25em;color:#fff8e6;text-shadow:0 0 30px #ffd67a,0 0 80px #ff9d3d;animation:rise 2.4s ease-out}
+@keyframes rise{from{opacity:0;letter-spacing:1em;filter:blur(8px)}to{opacity:1}}
+.langs{color:var(--dim);letter-spacing:.2em;font-size:14px;margin:6px 0 26px;animation:fade 3s}
+@keyframes fade{from{opacity:0}}
+#title .langs{margin-bottom:auto}
+#nameForm{animation:fade 1.5s;cursor:default;display:flex;flex-direction:column;gap:12px;align-items:center;max-width:460px;background:rgba(6,5,12,.72);border:1px solid var(--line);border-radius:16px;padding:16px 18px;backdrop-filter:blur(6px)}
+#nameForm label[for=nameIn]{font-size:18px;color:var(--gold);letter-spacing:.03em}
+#nameMsg{color:var(--gold);min-height:1.2em;text-shadow:0 0 6px #000}
+#nameForm input{font-size:20px;text-align:center;width:260px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.small{font-size:13px;color:var(--dim);line-height:1.5}
+#intro .small,.langs{color:#d8d0bf;text-shadow:0 0 6px #000,0 0 3px #000,0 0 1px #000}
+#top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:linear-gradient(#000c,#0000);flex-wrap:wrap;z-index:2}
+#crumbs{flex:1;font-size:15px;min-width:0}
+#where{width:100%;font-size:12px;color:var(--dim);letter-spacing:.02em}
+#tools button.hold{touch-action:none;user-select:none;-webkit-user-select:none}
+#crumbs a{color:var(--gold);cursor:pointer;text-decoration:none}#crumbs span.sep{color:var(--dim);margin:0 6px}
+#tools{position:fixed;bottom:0;left:0;right:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;background:linear-gradient(#0000,#000d);z-index:2}
+#tools .hint{width:100%;text-align:center;font-size:13px;color:var(--dim)}
+#tools .nav{width:100%;text-align:center;font-size:12px;color:#7d7768}
+#panel{position:fixed;right:0;top:56px;bottom:0;width:360px;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px 24px;z-index:2;backdrop-filter:blur(6px)}
+@media (max-width:800px){#panel{left:0;width:auto;top:50%;border-left:0;border-top:1px solid var(--line)}}
+#panel h2{margin:0 0 2px;color:var(--gold);font-weight:normal;letter-spacing:.05em}
+#panel h3{margin:16px 0 6px;font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);font-weight:normal}
+#panel label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+#panel select,#panel input[type=text]{width:100%}
+#panel .row{justify-content:flex-start}#panel .row input{flex:1;min-width:120px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sub{color:var(--dim);margin:0 0 8px;font-size:14px}
+.bar{height:6px;background:#2a2638;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.pe{padding:6px 0;border-bottom:1px solid #ffffff10;font-size:13px}
+.pe b{font-weight:normal;color:#fff}.pe .m{color:var(--dim)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.chron p{margin:0 0 7px;font-size:13px;line-height:1.45}.chron .y{color:var(--gold);font-size:11px;margin-right:6px}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.lb{position:absolute;left:0;top:0;font-size:12px;color:#e8e0cc;text-shadow:0 0 4px #000,0 0 2px #000;white-space:nowrap;will-change:transform;letter-spacing:.03em}
+.lb.gold{color:var(--gold)}.lb.hot{color:#fff;font-size:14px;text-shadow:0 0 8px #ffd67a,0 0 2px #000}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .3s;z-index:4}
+#whiteout{position:fixed;inset:0;background:#fffaf0;opacity:0;pointer-events:none;z-index:4}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:10px;max-width:min(90vw,520px);text-align:center;font-size:14px;transition:opacity .4s;pointer-events:none;z-index:5}
+#modal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+#book{background:var(--paper);color:var(--paperInk);max-width:640px;width:100%;max-height:86vh;overflow-y:auto;border-radius:6px;padding:28px 32px;box-shadow:0 0 60px #ffd67a55}
+#book h2{text-align:center;margin:0 0 4px;letter-spacing:.1em}#book h3{margin:22px 0 8px;border-bottom:1px solid #2b211233;font-variant:small-caps}
+#book p{line-height:1.6;margin:0 0 6px}#book sup{color:var(--verse);margin-right:4px}
+#book button{background:var(--paperInk);color:var(--paper);margin-top:16px}
+/* creature creator, sculpting, divine energy */
+.ccprev{width:100%;border-radius:12px;background:radial-gradient(ellipse at 50% 60%,#3a2e52,#0d0b16 75%);border:1px solid var(--line);overflow:hidden;min-height:120px;margin-top:4px}
+.ccprev canvas{display:block;width:100%!important;height:auto!important}
+#panel label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13px;margin:10px 0 2px}
+#panel label.chk input{width:auto}
+#panel label .m{color:#7d7768}
+.soul{margin:12px 0 2px;font-size:13px;color:var(--dim)}.soul b{color:var(--gold);font-weight:normal;font-size:16px}
+#panel details{border:1px solid var(--line);border-radius:10px;padding:4px 10px 8px;margin:12px 0;background:rgba(255,214,122,.04)}
+#panel summary{cursor:pointer;color:var(--gold);padding:6px 0;letter-spacing:.04em}
+.energy{display:flex;gap:12px;align-items:center;margin:8px 0 4px}.energy .elabel{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+#guide{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(124px + env(safe-area-inset-top,0px));width:min(340px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;z-index:6;box-shadow:0 0 30px #ffd67a33}
+#guide #gStep{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}#guide #gText{font-size:14px;line-height:1.5;margin-bottom:10px}#guide .row{justify-content:flex-start}
+#panel .speeds button{padding:7px 9px}
+#panel textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:7px 10px;resize:vertical}
+.prayer{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:8px 10px;margin:8px 0;background:rgba(255,214,122,.05)}
+.prayer.false{border-left-color:#8a8fb0;background:rgba(150,160,220,.05)}.prayer p{margin:0 0 6px;font-size:13px;line-height:1.45}
+blockquote.sermon{margin:10px 0 4px;padding:10px 12px;border-left:3px solid var(--gold);background:rgba(255,214,122,.06);font-style:italic;font-size:14px;line-height:1.55}
+#err{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--ink);z-index:10}
+/* the divine clicker */
+#cursor{position:fixed;left:0;top:0;width:72px;height:72px;margin:-36px 0 0 -36px;pointer-events:none;z-index:6;display:none;will-change:transform}
+#cursor svg{width:100%;height:100%;overflow:visible;transition:transform .18s ease;filter:drop-shadow(0 0 6px rgba(255,214,122,.9))}
+#cursor .spin{animation:spin 7s linear infinite;transform-origin:0 0}
+#cursor .spin2{animation:spin 11s linear infinite reverse;transform-origin:0 0}
+@keyframes spin{to{transform:rotate(360deg)}}
+#cursor .plus{display:none}
+#cursor.create .plus{display:inline}
+#cursor.hot svg{transform:scale(1.35)}
+#cursor.hot .ring{stroke:#fff}
+#cursor.click svg{animation:clickp .45s ease-out}
+@keyframes clickp{0%{transform:scale(1.6)}40%{transform:scale(.7)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#cursor .spin,#cursor .spin2{animation:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TrackballControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+</head>
+<body>
+<div id="labels"><div id="hoverLbl" class="lb gold" style="display:none"></div></div>
+
+<div id="intro">
+  <div id="ver" style="position:fixed;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));font-size:11px;color:#6d675a;z-index:4">Browser build 0.9.4 (Milestone 3)</div>
+  <div id="hint">touch the void</div>
+  <div id="title" class="hide">
+    <h1>DEUS</h1>
+    <div class="langs">Deus · Theos · Deva · Dios · Elohim</div>
+    <div id="nameForm" class="hide">
+      <label for="nameIn" class="small">What name shall your creations call you?</label>
+      <input id="nameIn" type="text" maxlength="20" placeholder="Type your name" autocomplete="off">
+      <div id="nameMsg" class="small" role="alert"></div>
+      <button id="bContinue" class="primary hide">Continue</button>
+      <div id="saveInfo" class="small hide"></div>
+      <div class="row">
+        <button id="bPreset" class="primary">Preset Universe</button>
+        <button id="bManual">Hands-On God Mode</button>
+      </div>
+      <div class="row"><button data-scn="peaceful">🕊 Peaceful</button><button data-scn="chaotic">⚔ Chaotic</button><button data-scn="faithful">🙏 Faithful</button></div>
+      <div class="row"><button id="bTutorial">📖 Guided first creation</button></div>
+      <div class="small">Preset: a finished cosmos with a cradle world. God Mode: an empty void you fill yourself.<br>Scenarios begin on a living world with a people already shaped.</div>
+    </div>
+  </div>
+</div>
+
+<div id="top" class="hide">
+  <div id="crumbs"></div>
+  <button id="bSave" aria-label="Save and backups">💾</button>
+  <button id="bSound" aria-label="Sound on or off">🔊</button>
+  <button id="bBook">📜 Scripture</button>
+  <div id="where" class="hide"></div>
+</div>
+<div id="tools" class="hide"></div>
+<div id="panel" class="hide"></div>
+<div id="toast" style="opacity:0"></div>
+<div id="fade"></div>
+<div id="whiteout"></div>
+<div id="modal" class="hide"><div id="book"></div></div>
+<div id="guide" class="hide" role="status"><div id="gStep"></div><div id="gText"></div><div class="row"><button id="gNext">Next</button><button id="gSkip">End guide</button></div></div>
+<div id="cursor"><svg viewBox="-36 -36 72 72" aria-hidden="true">
+  <g class="spin"><circle class="ring" r="22" fill="none" stroke="#ffd67a" stroke-width="1.6" stroke-dasharray="26 8.5"/></g>
+  <g class="spin2"><circle r="30" fill="none" stroke="#ffd67a" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 6"/>
+    <path d="M0-34V-26M0 26V34M-34 0H-26M26 0H34" stroke="#fff3cf" stroke-width="1.6"/></g>
+  <circle r="2.6" fill="#fff8e6"/>
+  <path class="plus" d="M-7 0H-4M4 0H7M0-7V-4M0 4V7" stroke="#fff8e6" stroke-width="1.6"/>
+</svg></div>
+
+<script>
+'use strict';
+if(!window.THREE||!THREE.TrackballControls){document.body.insertAdjacentHTML('beforeend','<div id="err">The 3D engine could not load. Check your internet connection and reload the page.</div>');throw new Error('three.js missing');}
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SYL=['ka','lo','ra','mi','zen','tho','vel','an','or','is','ul','dra','mar','sa','ne','qu','ith','os','el','ba','ru','te','yon','ae','kor','li','vas','um','esh','tar'];
+const word=(a=2,b=3)=>{let n=ri(a,b),s='';for(let i=0;i<n;i++)s+=pick(SYL);return cap(s);};
+const an=w=>(/^[aeiou]/i.test(w)?'an ':'a ')+w;
+const ism=n=>/ism$/i.test(n)?n:n+'ism';
+const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':Math.round(n)+'';
+const V3=THREE.Vector3;
+
+/* ================= noise (for planet surfaces) ================= */
+function hash(x,y,z){let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;}
+function vnoise(x,y,z){const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),xf=x-xi,yf=y-yi,zf=z-zi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),w=zf*zf*(3-2*zf),l=(a,b,t)=>a+(b-a)*t;
+  return l(l(l(hash(xi,yi,zi),hash(xi+1,yi,zi),u),l(hash(xi,yi+1,zi),hash(xi+1,yi+1,zi),u),v),l(l(hash(xi,yi,zi+1),hash(xi+1,yi,zi+1),u),l(hash(xi,yi+1,zi+1),hash(xi+1,yi+1,zi+1),u),v),w);}
+function fbm(x,y,z){let s=0,a=.5,f=1;for(let i=0;i<5;i++){s+=a*vnoise(x*f,y*f,z*f);f*=2.03;a*=.5;}return s;}
+
+/* ================= data ================= */
+const STAR={O:{c:'#9bb0ff',s:9,d:'blue supergiant'},B:{c:'#aabfff',s:8,d:'blue giant'},A:{c:'#cad7ff',s:7,d:'white star'},F:{c:'#f8f7ff',s:6,d:'yellow-white star'},G:{c:'#fff1c9',s:6,d:'yellow star'},K:{c:'#ffd2a1',s:5,d:'orange dwarf'},M:{c:'#ff9f6f',s:4,d:'red dwarf'}};
+const PT={
+  terran:{c:'#2f6fc4',land:'#4caf50',label:'Terran',hab:1,sea:.5},
+  ocean:{c:'#1b4f96',land:'#6fbf73',label:'Ocean',hab:.8,sea:.57},
+  jungle:{c:'#245f7a',land:'#1f8a3a',label:'Jungle',hab:.9,sea:.47},
+  desert:{c:'#b88a52',land:'#d9b27a',label:'Desert',hab:.55,sea:.38},
+  ice:{c:'#9fc4d6',land:'#eef7fb',label:'Ice',hab:.45,sea:.48},
+  volcanic:{c:'#2d1717',land:'#4a2a22',label:'Volcanic',hab:.3,sea:.44},
+  gas:{c:'#d8a66a',land:'#9a5f3a',label:'Gas Giant',hab:0,sea:0}};
+const VEG={'Great forests':'#2e8b3e','Endless grasslands':'#9bbf4a','Fungal jungles':'#a05ab5','Crystal flora':'#5fd3d3','Red moss':'#b5452f'};
+const FAUNA=['Mammals','Great reptiles','Insect swarms','Sky-birds','Amphibians','Sea leviathans'];
+const SPECIES=['Humanoids','Saurians','Avians','Insectoids','Cephalopods'];
+const ERAS=['Stone Age','Bronze Age','Iron Age','Classical Age','Medieval Age','Age of Sail','Industrial Age','Atomic Age','Information Age','Stellar Age'];
+const DISC=['fire-keeping','the wheel','writing','mathematics','astronomy','the printing press','steam power','the atom','the global network','ships that cross the stars'];
+const TRAITS=['pious','curious','warlike','proud','peaceful'];
+const GAL_R=100,SYS_R=60,PLANET_R=10;
+
+/* ================= state ================= */
+const G={creator:'Marvin',phase:'void',t:0,t0:0,view:'universe',gal:null,star:null,planet:null,tool:'enter',
+  galaxies:[],quasars:[],genesis:[],commandments:[],counts:{gal:0,star:0,planet:0,quasar:0},living:[],
+  speed:10,paused:false,acc:0,cradle:null,optVal:{},fly:null,hoverRef:null,rings:[],fx:[],grow:[],shake:0,bloomBoost:0,seed:(Math.random()*4294967296)>>>0,visited:new Map(),camMem:{},thrust:0,autoRot:false};
+window.G=G;
+
+function fbmN(x,y,z,o){let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*vnoise(x*f,y*f,z*f);f*=2.03;a*=.5;}return s;}
+const MOBILE=Math.min(screen.width,screen.height)<700||/Mobi|Android/i.test(navigator.userAgent);
+
+/* ================= renderer, bloom, camera ================= */
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const PR=Math.min(MOBILE?1.25:1.5,window.devicePixelRatio||1);renderer.setPixelRatio(PR);
+renderer.domElement.id='gl';document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x000000);
+const camera=new THREE.PerspectiveCamera(55,1,.05,200000);camera.position.set(0,0,120);scene.add(camera);
+const camLight=new THREE.DirectionalLight(0xfff2dd,.35);camLight.position.set(1,1,.5);camera.add(camLight);
+scene.add(new THREE.AmbientLight(0xffffff,.16));
+// free rotation in every direction, even upside down; right-drag or two fingers to move; scroll or pinch to zoom
+const controls=new THREE.TrackballControls(camera,renderer.domElement);
+controls.rotateSpeed=2;controls.zoomSpeed=1.1;controls.panSpeed=.9;controls.staticMoving=false;controls.dynamicDampingFactor=.14;controls.keys=['','',''];controls.enabled=false;
+controls.addEventListener('start',()=>{G.autoRot=false;G.tutMoved=true;});
+let composer=null,bloom=null;
+if(THREE.EffectComposer&&THREE.RenderPass&&THREE.UnrealBloomPass){
+  composer=new THREE.EffectComposer(renderer);if(composer.setPixelRatio)composer.setPixelRatio(PR);
+  composer.addPass(new THREE.RenderPass(scene,camera));
+  bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),1,.55,.22);composer.addPass(bloom);
+}
+const BLOOM={intro:1.3,universe:.85,galaxy:1,system:1.05,planet:.42};
+const U_TIME={value:0},U_SCALE={value:1},SUNVIEW={value:new V3(0,0,1)};
+let W=0,H=0;
+function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H);controls.handleResize();if(composer)composer.setSize(W,H);applyViewOffset();U_SCALE.value=H*PR/(2*Math.tan(camera.fov*Math.PI/360));}
+function applyViewOffset(){camera.aspect=W/H;if(G.view==='planet'&&G.phase==='play'){if(W>800)camera.setViewOffset(W,H,180,0,W,H);else camera.setViewOffset(W,H,0,H*.25,W,H);}else camera.clearViewOffset();camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+
+/* ================= shaders ================= */
+const STAR_VS=`attribute float sz;attribute vec3 acol;attribute float tw;uniform float uScale,uTime,uMaxPx;varying vec3 vC;
+void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
+float ps=sz*uScale/max(.001,-mv.z);float k=1.+.16*sin(uTime*(1.1+tw*2.7)+tw*31.);
+vC=acol*k*clamp(ps/1.4,.12,1.);gl_PointSize=clamp(ps,1.4,uMaxPx);}`;
+const STAR_FS=`uniform float uOpacity;varying vec3 vC;void main(){vec2 p=gl_PointCoord-.5;float d=dot(p,p)*4.;if(d>1.)discard;
+float a=exp(-d*6.)+.12*(1.-d);gl_FragColor=vec4(vC*a*uOpacity,1.);}`;
+const DUST_FS=`uniform float uOpacity;varying vec3 vC;void main(){vec2 p=gl_PointCoord-.5;float d=dot(p,p)*4.;if(d>1.)discard;
+gl_FragColor=vec4(vC,(1.-d)*(1.-d)*uOpacity);}`;
+function makePoints(A,o={}){
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(A.P,3));geo.setAttribute('acol',new THREE.Float32BufferAttribute(A.C,3));
+  geo.setAttribute('sz',new THREE.Float32BufferAttribute(A.S,1));geo.setAttribute('tw',new THREE.Float32BufferAttribute(A.T,1));
+  const mat=new THREE.ShaderMaterial({uniforms:{uScale:U_SCALE,uTime:U_TIME,uMaxPx:{value:o.maxPx||40},uOpacity:{value:o.opacity===undefined?1:o.opacity}},
+    vertexShader:STAR_VS,fragmentShader:o.dust?DUST_FS:STAR_FS,transparent:true,depthWrite:false,blending:o.dust?THREE.NormalBlending:THREE.AdditiveBlending});
+  const pts=new THREE.Points(geo,mat);if(o.dust)pts.renderOrder=1;return pts;
+}
+const newBuf=()=>({P:[],C:[],S:[],T:[]});
+function pushPt(A,x,y,z,c,s){A.P.push(x,y,z);A.C.push(c.r,c.g,c.b);A.S.push(s);A.T.push(Math.random());}
+// boiling star surface
+const SUN_VS=`varying vec3 vP;varying vec3 vN;varying vec3 vV;void main(){vP=position;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`;
+const SUN_FS=`uniform vec3 uC;uniform float uTime,uR;varying vec3 vP;varying vec3 vN;varying vec3 vV;
+float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){vec3 p=vP/uR*3.;float v=n(p*2.+uTime*.15)*.5+n(p*5.-uTime*.25)*.3+n(p*11.+uTime*.4)*.2;
+float limb=pow(max(dot(vN,vV),0.),.45);vec3 c=mix(uC*.55,uC*1.9+vec3(.25),v*v);gl_FragColor=vec4(c*(.35+.85*limb),1.);}`;
+function sunMaterial(col,r){return new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(col)},uTime:U_TIME,uR:{value:r}},vertexShader:SUN_VS,fragmentShader:SUN_FS});}
+const ATM_VS=`varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`;
+function atmoMaterial(col,back){return new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(col)},uSun:SUNVIEW},vertexShader:ATM_VS,
+  fragmentShader:back?`uniform vec3 uC;uniform vec3 uSun;varying vec3 vN;varying vec3 vV;void main(){float d=abs(dot(vN,vV));float i=pow(smoothstep(0.,.5,d),2.)*.85;float day=.3+.7*smoothstep(-.4,.5,dot(vN,uSun));gl_FragColor=vec4(uC*i*day,1.);}`
+                     :`uniform vec3 uC;uniform vec3 uSun;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-max(dot(vN,vV),0.),2.6);float day=.2+.8*smoothstep(-.25,.5,dot(vN,uSun));gl_FragColor=vec4(uC*f*day*.7,1.);}`,
+  side:back?THREE.BackSide:THREE.FrontSide,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false});}
+const BURST_VS=`attribute vec3 dir;attribute float spd;attribute float sz;attribute vec3 acol;uniform float uAge,uDrag,uFade,uScale,uSz;varying vec3 vC;varying float vA;
+uniform float uDrift;
+void main(){float d=(1.-exp(-uDrag*uAge))/uDrag+uAge*uDrift;vec4 mv=modelViewMatrix*vec4(dir*spd*d,1.);gl_Position=projectionMatrix*mv;
+float hot=exp(-uAge*1.6);vC=mix(acol,vec3(1.,.97,.9),hot)*(1.+hot*1.5);vA=clamp(1.-uAge/uFade,0.,1.);vA*=vA;if(uDrift>0.)vA=exp(-uAge*.75)*.85+.05*clamp(1.-uAge/uFade,0.,1.);
+gl_PointSize=clamp(sz*uSz*uScale/max(.001,-mv.z),1.2,56.);}`;
+const BURST_FS=`varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord-.5;float d=dot(p,p)*4.;if(d>1.)discard;gl_FragColor=vec4(vC*(exp(-d*5.)+.1*(1.-d))*vA,1.);}`;
+
+/* ================= procedural textures ================= */
+function cvs(w,h){const c=document.createElement('canvas');c.width=w;c.height=h||w;return c;}
+const DOT=(()=>{const c=cvs(64),g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.2,'rgba(255,255,255,.7)');gr.addColorStop(.5,'rgba(255,255,255,.15)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+// James Webb diffraction pattern: six main spikes (hexagonal mirror) plus two faint horizontal ones (support strut)
+const SPIKE=(()=>{const S=256,c=cvs(S),g=c.getContext('2d');g.globalCompositeOperation='lighter';
+  const core=g.createRadialGradient(128,128,0,128,128,46);core.addColorStop(0,'rgba(255,255,255,1)');core.addColorStop(.12,'rgba(255,255,255,.85)');core.addColorStop(.4,'rgba(255,255,255,.14)');core.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=core;g.fillRect(0,0,S,S);
+  const spike=(ang,len,w,a)=>{g.save();g.translate(128,128);g.rotate(ang);const gr=g.createLinearGradient(0,0,len,0);gr.addColorStop(0,`rgba(255,255,255,${a})`);gr.addColorStop(.35,`rgba(255,255,255,${a*.35})`);gr.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=gr;g.beginPath();g.moveTo(0,-w);g.lineTo(len,0);g.lineTo(0,w);g.closePath();g.fill();g.restore();};
+  for(let k=0;k<6;k++)spike(-Math.PI/2+k*Math.PI/3,126,2.4,.95);
+  spike(0,62,1.2,.45);spike(Math.PI,62,1.2,.45);
+  return new THREE.CanvasTexture(c);})();
+const RING=(()=>{const c=cvs(128),g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.72,'rgba(255,255,255,0)');gr.addColorStop(.88,'rgba(255,255,255,.9)');gr.addColorStop(.94,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);})();
+// nebulae: domain-warped noise in Webb-like palettes
+const NEB_PAL={cliffs:['#0b1a46','#2a6f9e','#e2a259','#fff1d6'],hii:['#2a061e','#a8285e','#ff7f8a','#ffe6e6'],teal:['#04202e','#167f8f','#86e3cf','#effffa'],violet:['#0d0830','#47279a','#a879e8','#f4e8ff'],ember:['#1c0602','#8a2e0c','#ff8a3a','#ffe2b0'],dust:['#000000','#120804','#2a160a','#3d2412']};
+const NEB={};
+function nebulaTex(key,seed){
+  const S=MOBILE?160:224,c=cvs(S),g=c.getContext('2d'),img=g.createImageData(S,S),d=img.data,pal=NEB_PAL[key].map(h=>new THREE.Color(h)),tmp=new THREE.Color(),dark=key==='dust';
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const u=x/S*2-1,v=y/S*2-1,r=Math.sqrt(u*u+v*v);
+    const wx=fbmN(u*1.5+seed,v*1.5,1.7,3),wy=fbmN(u*1.5,v*1.5+seed,5.3,3);
+    const f=fbmN(u*2.3+wx*2.4+seed,v*2.3+wy*2.4,seed*.37,5);
+    const mask=clamp((1.05-(r+(wx-.5)*.9))*1.6,0,1);
+    const t=clamp((f-.33)*2.6,0,1),a=clamp((f-.3)*2.4,0,1)*mask*clamp((.96-r)*3.2,0,1);
+    const seg=t*3,i=Math.min(2,Math.floor(seg));tmp.copy(pal[i]).lerp(pal[i+1],seg-i);
+    const k=(y*S+x)*4;d[k]=tmp.r*255;d[k+1]=tmp.g*255;d[k+2]=tmp.b*255;d[k+3]=clamp((dark?a*1.25:a)*255,0,255);
+  }
+  g.putImageData(img,0,0);return new THREE.CanvasTexture(c);
+}
+function nebSprite(key,size,opacity){
+  const dark=key==='dust',m=new THREE.SpriteMaterial({map:NEB[key]||DOT,transparent:true,opacity,depthWrite:false,blending:dark?THREE.NormalBlending:THREE.AdditiveBlending,rotation:rnd(6.28)});
+  if(dark)m.color.setScalar(.9);const s=new THREE.Sprite(m);s.scale.set(size,size,1);if(dark)s.renderOrder=2;return s;
+}
+function nebulaCluster(parent,center,size,key,count,opacity){
+  for(let i=0;i<count;i++){const s=nebSprite(key,size*rnd(.55,1.15),opacity*rnd(.6,1));s.position.set(center.x+gauss()*size*.28,center.y+gauss()*size*.18,center.z+gauss()*size*.28);parent.add(s);}
+}
+// the Webb deep field: thousands of distant galaxies painted on the sky, with gravitational-lensing arcs
+function deepFieldTex(){
+  const w=MOBILE?2048:4096,h=w/2,c=cvs(w,h),g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,w,h);
+  const blob=(x,y,s,col,ang,flat,a)=>{g.save();g.translate(x,y);g.rotate(ang);g.scale(1,flat);const gr=g.createRadialGradient(0,0,0,0,0,s);
+    gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(.35,`rgba(${col},${a*.45})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(-s,-s,2*s,2*s);g.restore();};
+  for(let i=0;i<14;i++)blob(rnd(w),h*(.5+Math.asin(rnd(-1,1))/Math.PI),rnd(80,300)*w/4096,pick(['60,80,160','90,50,120','120,70,40']),rnd(6),rnd(.3,1),.05);
+  const sc=w/4096;
+  for(let i=0;i<(MOBILE?2600:5200);i++){
+    const x=rnd(w),y=h*(.5+Math.asin(rnd(-1,1))/Math.PI),far=Math.random();
+    const s=(1.2+Math.pow(Math.random(),5)*16)*sc*(far>.6?.7:1);
+    const col=far>.55?pick(['255,150,90','255,120,70','255,180,120']):pick(['255,240,220','200,220,255','255,220,180','255,200,230']);
+    blob(x,y,s,col,rnd(6.28),rnd(.25,1),rnd(.35,.9));
+    if(s>9*sc&&Math.random()<.6){for(let k=0;k<2;k++){g.save();g.translate(x,y);g.rotate(rnd(6.28));g.strokeStyle=`rgba(${col},.35)`;g.lineWidth=1.2*sc;g.beginPath();for(let t=0;t<3.4;t+=.15){const r=s*.25+t*s*.28;g.lineTo(Math.cos(t+k*Math.PI)*r,Math.sin(t+k*Math.PI)*r*.6);}g.stroke();g.restore();}}
+  }
+  for(let k=0;k<3;k++){const cx=rnd(w*.1,w*.9),cy=h*rnd(.3,.7);
+    for(let i=0;i<18;i++)blob(cx+gauss()*30*sc,cy+gauss()*22*sc,rnd(4,11)*sc,'255,225,160',rnd(6),rnd(.6,1),.8);
+    for(let i=0;i<5;i++){const r=rnd(45,95)*sc,a0=rnd(6.28);g.strokeStyle='rgba(255,170,110,.55)';g.lineWidth=rnd(1.4,2.6)*sc;g.beginPath();g.arc(cx,cy,r,a0,a0+rnd(.25,.6));g.stroke();}}
+  for(let i=0;i<(MOBILE?5000:12000);i++){g.fillStyle=`rgba(255,255,255,${rnd(.15,.7)})`;g.fillRect(rnd(w),rnd(h),sc>.6?1.2:1,sc>.6?1.2:1);}
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
+}
+
+/* ================= the sky ================= */
+const SKY=new THREE.Group();scene.add(SKY);
+let deepSphere=null,starfield=null;const skySpikes=[];
+function buildSky(){
+  deepSphere=new THREE.Mesh(new THREE.SphereGeometry(90000,64,32),new THREE.MeshBasicMaterial({map:deepFieldTex(),side:THREE.BackSide,depthWrite:false,transparent:true,opacity:0}));
+  deepSphere.renderOrder=-10;SKY.add(deepSphere);
+  const A=newBuf(),c=new THREE.Color(),cols=['#9bb0ff','#cad7ff','#fff4ea','#fff1c9','#ffd2a1','#ff9f6f'];
+  for(let i=0;i<(MOBILE?5000:9000);i++){const v=new V3(gauss(),gauss(),gauss()).normalize().multiplyScalar(rnd(6000,9000));c.set(pick(cols));
+    pushPt(A,v.x,v.y,v.z,c.multiplyScalar(rnd(.5,1.1)),rnd(6,14)*(Math.random()<.04?2.4:1));}
+  starfield=makePoints(A,{opacity:0,maxPx:6});starfield.frustumCulled=false;SKY.add(starfield);
+  for(let i=0;i<46;i++){const m=new THREE.SpriteMaterial({map:SPIKE,color:new THREE.Color(pick(cols)),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+    const s=new THREE.Sprite(m),v=new V3(gauss(),gauss(),gauss()).normalize().multiplyScalar(8000);s.position.copy(v);const z=rnd(260,620)*(Math.random()<.15?1.8:1);s.scale.set(z,z,1);s.userData.a=rnd(.55,1);SKY.add(s);skySpikes.push(s);}
+}
+function setSky(a){if(!starfield)return;starfield.material.uniforms.uOpacity.value=a;for(const s of skySpikes)s.material.opacity=a*s.userData.a;
+  deepSphere.material.opacity=a*(G.deepTarget===undefined?1:G.deepTarget);}
+const disposeTree=o=>o.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material&&!c.userData.keepMat)(Array.isArray(c.material)?c.material:[c.material]).forEach(m=>m.dispose());});
+function clearGroup(g){while(g.children.length){const c=g.children[0];g.remove(c);disposeTree(c);}}
+const wpos=o=>o.getWorldPosition(new V3());
+function glowSprite(color,size,opacity=1,map=DOT){const s=new THREE.Sprite(new THREE.SpriteMaterial({map,color,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.set(size,size,1);return s;}
+function pickSphere(r,data){const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),new THREE.MeshBasicMaterial({visible:false}));m.userData=data;return m;}
+
+/* ================= level groups ================= */
+const LV={universe:new THREE.Group(),galaxy:new THREE.Group(),system:new THREE.Group(),planet:new THREE.Group()};
+Object.values(LV).forEach(g=>{g.visible=false;scene.add(g);});
+const POSE={universe:{p:[0,330,640],min:40,max:2600},galaxy:{p:[0,115,190],min:12,max:700},system:{p:[0,55,105],min:5,max:450},planet:{p:[0,9,33],min:12.5,max:90}};
+const PLANE_R={universe:520,galaxy:GAL_R*1.05,system:SYS_R*1.15};
+let grid=null,picks=[];
+function showGrid(on){if(grid){scene.remove(grid);disposeTree(grid);grid=null;}if(!on||!PLANE_R[G.view]||G.view==='universe')return;
+  grid=new THREE.PolarGridHelper(PLANE_R[G.view],16,6,96,0xffd67a,0x8a7440);
+  (Array.isArray(grid.material)?grid.material:[grid.material]).forEach(m=>{m.transparent=true;m.opacity=.14;m.depthWrite=false;});scene.add(grid);}
+// ghost preview of what you are about to create
+const GHOST=(()=>{const g=new THREE.Group();
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.86,1,64),new THREE.MeshBasicMaterial({color:0xffd67a,transparent:true,opacity:.6,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));ring.rotation.x=-Math.PI/2;g.add(ring);
+  const glow=glowSprite(0xffe7a8,1.4,.8);g.add(glow);
+  const orbit=new THREE.Mesh(new THREE.RingGeometry(.994,1,160),new THREE.MeshBasicMaterial({color:0xffd67a,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));orbit.rotation.x=-Math.PI/2;
+  g.visible=false;orbit.visible=false;scene.add(g);scene.add(orbit);return {g,orbit,ring};})();
+const GHOST_SIZE={universe:34,galaxy:5,system:2.6};
+
+/* ================= labels ================= */
+const LB=$('#labels'),HOVER=$('#hoverLbl');let labels=[];
+function clearLabels(){LB.querySelectorAll('.lb:not(#hoverLbl)').forEach(e=>e.remove());labels=[];}
+function addLabel(obj,text,o={}){const el=document.createElement('div');el.className='lb'+(o.gold?' gold':'');el.textContent=text;LB.appendChild(el);const L={obj,el,dy:o.dy===undefined?14:o.dy,face:o.face,ref:o.ref};labels.push(L);return L;}
+const _v=new V3(),_n=new V3(),_c=new V3();
+function updateLabels(){
+  const on=G.phase==='play'&&!G.fly;
+  if(on&&G.hoverInfo){_v.copy(G.hoverInfo.pos).project(camera);if(_v.z<1){HOVER.style.display='';HOVER.textContent=G.hoverInfo.text;HOVER.style.transform=`translate(${((_v.x+1)/2*W).toFixed(1)}px,${((1-_v.y)/2*H+16).toFixed(1)}px) translate(-50%,0)`;}else HOVER.style.display='none';}
+  else HOVER.style.display='none';
+  for(const L of labels){
+    if(!on||!L.obj.parent){L.el.style.display='none';continue;}
+    L.obj.getWorldPosition(_v);let show=true;
+    if(L.face){_n.copy(_v).sub(L.face).normalize();_c.copy(camera.position).sub(_v).normalize();if(_n.dot(_c)<.25)show=false;}
+    _v.project(camera);if(_v.z>1||Math.abs(_v.x)>1.05||Math.abs(_v.y)>1.05)show=false;
+    if(!show){L.el.style.display='none';continue;}
+    L.el.style.display='';L.el.style.transform=`translate(${((_v.x+1)/2*W).toFixed(1)}px,${((1-_v.y)/2*H+L.dy).toFixed(1)}px) translate(-50%,0)`;
+    L.el.classList.toggle('hot',!!L.ref&&G.hoverRef===L.ref);
+  }
+}
+
+/* ================= the divine clicker ================= */
+const CUR=$('#cursor');let curT=0;
+function cursorAt(x,y,show){CUR.style.transform=`translate(${x}px,${y}px)`;CUR.style.display=show?'block':'none';renderer.domElement.classList.toggle('nocursor',!!show);}
+function cursorClick(){CUR.classList.remove('click');void CUR.offsetWidth;CUR.classList.add('click');}
+
+/* ================= effects: explosions, shockwaves, growth ================= */
+const PALETTES={white:['#ffffff','#cfe0ff','#ffe9c4'],gold:['#ffd67a','#ff9d3d','#fff1c0'],blue:['#9fc4ff','#6f8fff','#e0ecff'],red:['#ff5a2a','#ff9a3a','#ffd0a0'],green:['#9fffc0','#4fd08a','#e0ffe8'],
+  cosmic:['#ffffff','#9fc4ff','#ffb46b','#ff6a8a','#b47aff','#7fe0d0','#ffd67a']};
+function burstPoints(n,pal,flat){
+  const dir=new Float32Array(n*3),spd=new Float32Array(n),sz=new Float32Array(n),col=new Float32Array(n*3),c=new THREE.Color();
+  for(let i=0;i<n;i++){const v=new V3(gauss(),gauss()*(flat&&Math.random()<.7?.12:1),gauss()).normalize();dir.set([v.x,v.y,v.z],i*3);
+    spd[i]=Math.pow(Math.random(),1.6)*1.7+.05;sz[i]=rnd(.012,.035)*(Math.random()<.05?2.5:1);c.set(pick(pal));col.set([c.r,c.g,c.b],i*3);}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
+  geo.setAttribute('dir',new THREE.BufferAttribute(dir,3));geo.setAttribute('spd',new THREE.BufferAttribute(spd,1));geo.setAttribute('sz',new THREE.BufferAttribute(sz,1));geo.setAttribute('acol',new THREE.BufferAttribute(col,3));
+  const mat=new THREE.ShaderMaterial({uniforms:{uAge:{value:0},uDrag:{value:1.6},uFade:{value:2.6},uDrift:{value:0},uScale:U_SCALE,uSz:{value:1}},vertexShader:BURST_VS,fragmentShader:BURST_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+  const p=new THREE.Points(geo,mat);p.frustumCulled=false;return p;
+}
+function addFx(obj,life,update){scene.add(obj);G.fx.push({obj,life,t:0,update});}
+function updateFx(dt){for(const f of G.fx.slice()){f.t+=dt;const k=Math.min(1,f.t/f.life);f.update(k,f.t);if(k>=1){scene.remove(f.obj);disposeTree(f.obj);G.fx.splice(G.fx.indexOf(f),1);}}}
+function boom(pos,o={}){
+  const scale=o.scale||10,power=o.power||1,pal=PALETTES[o.pal||'gold'],col=new THREE.Color(pal[0]);
+  const pts=burstPoints(Math.floor(clamp(1600*power,300,MOBILE?3000:6000)),pal,o.flat);pts.position.copy(pos);pts.scale.setScalar(scale);
+  pts.material.uniforms.uSz.value=scale;pts.material.uniforms.uFade.value=2.2+power;
+  addFx(pts,2.2+power,(k,t)=>{pts.material.uniforms.uAge.value=t;});
+  const fl=glowSprite(0xffffff,scale*1.6,1);fl.position.copy(pos);addFx(fl,.7,k=>{fl.material.opacity=1-k;fl.scale.setScalar(scale*(1.6+k*2));});
+  const sp=glowSprite(col.clone().lerp(new THREE.Color(1,1,1),.5),scale*4,1,SPIKE);sp.position.copy(pos);addFx(sp,1.3,k=>{sp.material.opacity=(1-k)*(1-k);sp.scale.setScalar(scale*(3+k*3));});
+  for(let i=0;i<(power>1.2?2:1);i++){const rg=glowSprite(col,scale,1,RING);rg.position.copy(pos);const d=i*.18;
+    addFx(rg,1.5+d,(k,t)=>{const kk=clamp((t-d)/1.5,0,1);rg.scale.setScalar(scale*(.2+kk*3.4));rg.material.opacity=t<d?0:(1-kk)*.9;});}
+  if(o.flat){const fr=new THREE.Mesh(new THREE.RingGeometry(.9,1,96),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+    fr.rotation.x=-Math.PI/2;fr.position.copy(pos);addFx(fr,1.8,k=>{fr.scale.setScalar(scale*(.2+k*4));fr.material.opacity=(1-k)*.7;});}
+  const lp=G.view==='planet'&&G.phase==='play'?.3:1,li=new THREE.PointLight(col,2.2*power*lp,scale*7);li.position.copy(pos);addFx(li,1.2,k=>{li.intensity=2.2*power*lp*(1-k);});
+  G.shake=Math.max(G.shake,.5*power);G.bloomBoost=Math.max(G.bloomBoost,.6*power*lp);
+  if(o.sound!==false){if(o.chime)chime(o.chime);else boomSound(power);}
+}
+function grow(obj,dur=1.6){obj.scale.setScalar(.01);G.grow.push({obj,t:0,dur});}
+function updateGrow(dt){for(const g of G.grow.slice()){g.t+=dt;const k=Math.min(1,g.t/g.dur),c1=1.7,e=1+(c1+1)*Math.pow(k-1,3)+c1*Math.pow(k-1,2);g.obj.scale.setScalar(Math.max(.01,e));if(k>=1){g.obj.scale.setScalar(1);G.grow.splice(G.grow.indexOf(g),1);}}}
+function ring(obj,size){const m=new THREE.Mesh(new THREE.RingGeometry(size*.9,size,64),new THREE.MeshBasicMaterial({color:0xffd67a,transparent:true,opacity:.7,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));obj.add(m);G.rings.push(m);return m;}
+
+/* ================= sound (synthesized, no files) ================= */
+const SND={ctx:null,on:true,master:null,drone:null};
+function audio(){
+  if(!SND.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{SND.ctx=new AC();}catch(e){return null;}
+    SND.master=SND.ctx.createGain();SND.master.gain.value=SND.on?.8:0;
+    const comp=SND.ctx.createDynamicsCompressor();SND.master.connect(comp);comp.connect(SND.ctx.destination);}
+  if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx;
+}
+let NOISE=null;
+function noise(c){if(!NOISE){NOISE=c.createBuffer(1,c.sampleRate*6,c.sampleRate);const d=NOISE.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=.97*b+.03*(Math.random()*2-1);d[i]=b*4+(Math.random()*2-1)*.15;}}return NOISE;}
+function boomSound(power=1){
+  const c=audio();if(!c)return;const t=c.currentTime,p=clamp(power,.3,2.5),dur=1.2+p*1.6;
+  const src=c.createBufferSource();src.buffer=noise(c);const lp=c.createBiquadFilter();lp.type='lowpass';
+  lp.frequency.setValueAtTime(1400+p*900,t);lp.frequency.exponentialRampToValueAtTime(50,t+dur);
+  const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.min(1,.35+p*.3),t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(lp);lp.connect(g);g.connect(SND.master);src.start(t);src.stop(t+dur+.1);
+  const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(70+p*25,t);o.frequency.exponentialRampToValueAtTime(24,t+dur*.8);
+  const og=c.createGain();og.gain.setValueAtTime(Math.min(.9,.3+p*.3),t);og.gain.exponentialRampToValueAtTime(.0001,t+dur*.9);o.connect(og);og.connect(SND.master);o.start(t);o.stop(t+dur);
+}
+function rumbleRise(d){
+  const c=audio();if(!c)return;const t=c.currentTime,src=c.createBufferSource();src.buffer=noise(c);const lp=c.createBiquadFilter();lp.type='lowpass';
+  lp.frequency.setValueAtTime(60,t);lp.frequency.exponentialRampToValueAtTime(500,t+d);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+d);g.gain.exponentialRampToValueAtTime(.0001,t+d+.08);
+  src.connect(lp);lp.connect(g);g.connect(SND.master);src.start(t);src.stop(t+d+.1);
+  const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(30,t);o.frequency.exponentialRampToValueAtTime(120,t+d);const og=c.createGain();og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.08,t+d);og.gain.exponentialRampToValueAtTime(.0001,t+d+.05);
+  const ol=c.createBiquadFilter();ol.type='lowpass';ol.frequency.value=300;o.connect(ol);ol.connect(og);og.connect(SND.master);o.start(t);o.stop(t+d+.1);
+}
+function chime(base=523){
+  const c=audio();if(!c)return;const t=c.currentTime;
+  [1,1.5,2,3,4.01].forEach((m,i)=>{const o=c.createOscillator();o.type='sine';o.frequency.value=base*m;const g=c.createGain(),s=t+i*.07;
+    g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.16/(i+1),s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+2.6);o.connect(g);g.connect(SND.master);o.start(s);o.stop(s+2.7);});
+}
+function drone(){
+  const c=audio();if(!c||SND.drone)return;const g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.045,c.currentTime+6);g.connect(SND.master);
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;lp.connect(g);
+  [55,82.4,110.2,164.9,220.6].forEach((f,i)=>{const o=c.createOscillator();o.type=i%2?'triangle':'sine';o.frequency.value=f;o.detune.value=rnd(-9,9);const og=c.createGain();og.gain.value=1/(i+1);o.connect(og);og.connect(lp);o.start();
+    const l=c.createOscillator(),lg=c.createGain();l.frequency.value=rnd(.03,.09);lg.gain.value=.35/(i+1);l.connect(lg);lg.connect(og.gain);l.start();});
+  SND.drone=g;
+}
+$('#bSound').onclick=()=>{SND.on=!SND.on;$('#bSound').textContent=SND.on?'🔊':'🔇';if(SND.master)SND.master.gain.value=SND.on?.8:0;if(SND.on)audio();};
+/* ================= creation ================= */
+function genesis(kind,text,first){
+  const n=++G.counts[kind];
+  if(n<=first)G.genesis.push(text);
+  else if(n===first+1)G.genesis.push({gal:`And ${G.creator} made galaxies beyond counting, and saw that they were good.`,star:`And ${G.creator} kindled stars beyond number.`,planet:`And ${G.creator} set worlds without end upon their paths.`,quasar:`And ${G.creator} set more beacons in the deep.`}[kind]);
+}
+const armXZ=(g,r,arm,j=0)=>{const th=arm*6.2832/g.arms+r*g.tw+j;return [Math.cos(th)*r,Math.sin(th)*r];};
+// a galaxy: warm bulge, blue young stars along the arms, pink star-forming knots, dark dust lanes
+function galaxyCloud(g,R,n,detail){
+  const A=newBuf(),D=newBuf(),c=new THREE.Color(),k=R*(detail?.0045:.011);
+  if(g.type==='spiral'){
+    for(let i=0;i<n*.2;i++){const v=new V3(gauss(),gauss()*.55,gauss()).multiplyScalar(.1);c.setHSL(rnd(.08,.13),rnd(.4,.7),rnd(.6,.85));pushPt(A,v.x*R,v.y*R,v.z*R,c,k*rnd(.8,1.7));}
+    for(let i=0;i<n*.62;i++){const r=Math.pow(Math.random(),.75)*.97+.03,j=gauss()*.2*(1.1-r*.4),[x,z]=armXZ(g,r,i%g.arms,j),young=Math.abs(j)<.09&&r>.18;
+      if(young)c.setHSL(rnd(.56,.64),rnd(.5,.8),rnd(.7,.88));else c.setHSL(rnd(.07,.14),rnd(.2,.5),rnd(.55,.8));
+      pushPt(A,(x+gauss()*.02)*R,gauss()*.018*R,(z+gauss()*.02)*R,c,k*rnd(.6,1.3)*(Math.random()<.025?2.6:1));}
+    for(let i=0;i<n*.12;i++){const r=Math.sqrt(Math.random())*.95,a=rnd(6.2832);c.setHSL(rnd(.08,.14),.3,rnd(.45,.65));pushPt(A,Math.cos(a)*r*R,gauss()*.02*R,Math.sin(a)*r*R,c,k*rnd(.5,1));}
+    const knots=Math.floor(n*.006);
+    for(let i=0;i<knots;i++){const r=rnd(.25,.9),[x,z]=armXZ(g,r,i%g.arms,gauss()*.05);for(let m=0;m<7;m++){c.setHSL(rnd(.93,.99),.85,rnd(.6,.75));pushPt(A,(x+gauss()*.012)*R,gauss()*.008*R,(z+gauss()*.012)*R,c,k*rnd(1.2,2.4));}}
+    for(let i=0;i<n*.22;i++){const r=Math.pow(Math.random(),.8)*.9+.08,[x,z]=armXZ(g,r,i%g.arms,-.13+gauss()*.06);c.setHSL(.07,.5,rnd(.03,.07));
+      pushPt(D,(x+gauss()*.015)*R,gauss()*.008*R,(z+gauss()*.015)*R,c,k*rnd(2.5,4.5));}
+  }else{
+    for(let i=0;i<n;i++){const v=new V3(gauss(),gauss()*.6,gauss()).multiplyScalar(Math.abs(gauss())*.3+.03);c.setHSL(rnd(.07,.11),rnd(.35,.6),rnd(.45,.75)).multiplyScalar(detail?.42:.5);pushPt(A,v.x*R,v.y*R,v.z*R,c,k*rnd(.7,1.4));}
+  }
+  return {stars:makePoints(A,{maxPx:detail?24:14}),dust:D.P.length?makePoints(D,{dust:true,opacity:detail?.75:.6,maxPx:detail?40:20}):null};
+}
+function makeGalaxy(pos,type){
+  type=type==='random'||!type?pick(['spiral','spiral','elliptical']):type;
+  const size=rnd(.75,1.3);
+  const g={name:word(2,3),pos,type,R:32*size,hue:ri(0,360),tilt:[rnd(-.7,.7),rnd(-.7,.7)],spin:rnd(.03,.07)*(Math.random()<.5?-1:1),arms:ri(2,4),tw:rnd(4,7),stars:[]};
+  G.galaxies.push(g);buildGalaxyNode(g);
+  genesis('gal',`And ${G.creator} gathered the scattered light, and it became ${an(type)} galaxy, and ${G.creator} named it ${g.name}.`,3);
+  if(G.phase==='play'&&G.deepTarget<.4){G.deepTarget=Math.min(.4,.12+G.galaxies.length*.04);}
+  return g;
+}
+function buildGalaxyNode(g){
+  const grp=new THREE.Group();grp.position.fromArray(g.pos);
+  const disk=new THREE.Group();disk.rotation.set(g.tilt[0],0,g.tilt[1]);grp.add(disk);
+  const spin=new THREE.Group();disk.add(spin);const cl=galaxyCloud(g,g.R,MOBILE?4500:7500,false);spin.add(cl.stars);if(cl.dust)spin.add(cl.dust);
+  grp.add(glowSprite(new THREE.Color().setHSL(.1,.5,.7),g.R*.55,.8));
+  const hit=pickSphere(g.R*.75,{kind:'galaxy',ref:g});grp.add(hit);
+  const anchor=new THREE.Object3D();anchor.position.y=-g.R*.55;grp.add(anchor);
+  g.node=grp;g.spin3=spin;g.anchor=anchor;g.hit=hit;LV.universe.add(grp);
+  if(G.view==='universe'&&G.phase==='play'){picks.push(hit);addLabel(anchor,g.name,{ref:g});}
+}
+function makeQuasar(pos){
+  const q={name:word(1,2)+'-'+ri(100,999),pos,ph:rnd(6.28),tilt:[rnd(-1,1),rnd(-1,1)]};G.quasars.push(q);buildQuasarNode(q);
+  genesis('quasar',`And ${G.creator} set a quasar, ${q.name}, burning at the edge of all things, a beacon in the deep.`,1);return q;
+}
+function buildQuasarNode(q){
+  const grp=new THREE.Group();grp.position.fromArray(q.pos);
+  const body=new THREE.Group();body.rotation.set(q.tilt[0],0,q.tilt[1]);grp.add(body);
+  const disk=new THREE.Mesh(new THREE.RingGeometry(2.5,13,96),new THREE.MeshBasicMaterial({color:0xffa65a,transparent:true,opacity:.6,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));disk.rotation.x=Math.PI/2;body.add(disk);
+  const disk2=new THREE.Mesh(new THREE.RingGeometry(1.6,6,64),new THREE.MeshBasicMaterial({color:0xfff0d0,transparent:true,opacity:.7,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));disk2.rotation.x=Math.PI/2;body.add(disk2);
+  const jm=new THREE.MeshBasicMaterial({color:0x8fb4ff,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false});
+  for(const s of [1,-1]){const j=new THREE.Mesh(new THREE.ConeGeometry(2.4,90,20,1,true),jm);j.position.y=s*46;j.rotation.x=s>0?Math.PI:0;body.add(j);}
+  const core=glowSprite(0xd6e4ff,26,1);grp.add(core);grp.add(glowSprite(0xffffff,60,1,SPIKE));
+  const hit=pickSphere(12,{kind:'quasar',ref:q});grp.add(hit);
+  const anchor=new THREE.Object3D();anchor.position.y=-14;grp.add(anchor);
+  q.node=grp;q.core=core;q.disk=disk;q.anchor=anchor;q.hit=hit;LV.universe.add(grp);
+  if(G.view==='universe'&&G.phase==='play'){picks.push(hit);addLabel(anchor,q.name,{ref:q});}
+}
+function makeStar(g,x,y,z,cls){
+  cls=!cls||cls==='random'?pick(['O','B','A','F','G','G','K','K','M','M','M']):cls;
+  const s={name:word(2,2),cls,x,y,z,planets:[]};g.stars.push(s);
+  genesis('star',`And in ${g.name}, ${G.creator} kindled ${s.name}, ${an(STAR[cls].d)}.`,3);
+  if(G.view==='galaxy'&&G.gal===g)buildStarNode(s);
+  return s;
+}
+function makePlanet(s,r,ang,type){
+  type=!type||type==='random'?pick(Object.keys(PT)):type;
+  const speed=.12/Math.pow(r,1.5);
+  const p={name:word(2,3),type,r,speed,a0:ang-G.t*speed,size:type==='gas'?rnd(11,15):rnd(5,9),veg:Object.keys(VEG)[0],seed:ri(1,9999),life:null};
+  s.planets.push(p);
+  genesis('planet',`And around ${s.name}, ${G.creator} set ${p.name}, ${an(PT[type].label.toLowerCase())} world.`,4);
+  if(G.view==='system'&&G.star===s)buildPlanetNode(p);
+  return p;
+}
+function addUniverseAtmosphere(){
+  const C=[['cliffs',3],['hii',2],['teal',2],['violet',1],['ember',1]];
+  for(const [key,n] of C)for(let i=0;i<n;i++){const a=rnd(6.2832),r=rnd(150,900),ctr=new V3(Math.cos(a)*r,rnd(-160,160),Math.sin(a)*r),size=rnd(260,520);
+    nebulaCluster(LV.universe,ctr,size,key,MOBILE?3:5,rnd(.11,.2));
+    if(Math.random()<.7)nebulaCluster(LV.universe,ctr.clone().add(new V3(gauss()*40,gauss()*30,gauss()*40)),size*.7,'dust',3,.55);}
+  const A=newBuf(),c=new THREE.Color();
+  for(let i=0;i<(MOBILE?4000:9000);i++){c.setHSL(rnd(.55,.65),.4,rnd(.45,.7));pushPt(A,gauss()*520,gauss()*110,gauss()*520,c,rnd(1.2,3));}
+  LV.universe.add(makePoints(A,{opacity:.55,maxPx:3}));
+}
+function makePreset(){
+  for(let i=0;i<9;i++){
+    let p,tries=0;
+    do{const a=rnd(6.2832),r=Math.sqrt(Math.random())*470;p=[Math.cos(a)*r,rnd(-70,70),Math.sin(a)*r];}while(G.galaxies.some(g=>Math.hypot(g.pos[0]-p[0],g.pos[1]-p[1],g.pos[2]-p[2])<120)&&++tries<60);
+    const g=makeGalaxy(p);
+    for(let j=0;j<ri(7,11);j++){const r=rnd(.15,.95),a=rnd(6.28);const s=makeStar(g,Math.cos(a)*r,gauss()*.015,Math.sin(a)*r);
+      for(let k=0;k<ri(1,6);k++)makePlanet(s,rnd(.2,.95),rnd(6.28));}
+  }
+  for(let i=0;i<3;i++){const a=rnd(6.2832);makeQuasar([Math.cos(a)*rnd(520,700),rnd(-160,160),Math.sin(a)*rnd(520,700)]);}
+  const g=G.galaxies[0],s=g.stars[0];s.cls='G';
+  const p=makePlanet(s,.45,rnd(6.28),'terran');
+  G.cradle={g,s,p};ring(g.node,g.R*1.15);
+  toast(`A cradle world awaits: ${p.name}, around the star ${s.name}, in the galaxy ${g.name}. Look for the golden ring.`,7000);
+}
+
+/* ================= planet surfaces ================= */
+const TW=512,TH=256;
+function heightmap(p){
+  if(p.hm)return p.hm;const a=new Float32Array(TW*TH);
+  for(let y=0;y<TH;y++){const lat=(.5-(y+.5)/TH)*Math.PI,cl=Math.cos(lat),sl=Math.sin(lat);
+    for(let x=0;x<TW;x++){const lon=(x+.5)/TW*6.2832;a[y*TW+x]=fbm(cl*Math.cos(lon)*1.7+p.seed,sl*1.7,cl*Math.sin(lon)*1.7);}}
+  return p.hm=a;
+}
+function hmAt(p,lat,lon){if(!p.hm)return 1;const x=Math.floor(((((Math.PI-lon)%6.2832)+6.2832)%6.2832)/6.2832*TW)%TW,y=clamp(Math.floor((Math.PI/2-lat)/Math.PI*TH),0,TH-1);return p.hm[y*TW+x];}
+function landSpot(p,lat0,lon0,spread){
+  const sea=PT[p.type].sea;heightmap(p);
+  for(let i=0;i<60;i++){const lat=lat0===undefined?rnd(-1,1):clamp(lat0+rnd(-spread,spread),-1.1,1.1),lon=lon0===undefined?rnd(6.2832):lon0+rnd(-spread,spread)*1.5;
+    if(hmAt(p,lat,lon)>sea+.012)return [lat,lon];}
+  return [lat0===undefined?rnd(-1,1):lat0,lon0===undefined?rnd(6.2832):lon0];
+}
+function planetTexture(p){
+  if(p.tex)return p.tex;
+  const hm=heightmap(p),c=cvs(TW,TH),ctx=c.getContext('2d'),img=ctx.createImageData(TW,TH),d=img.data;
+  const T=PT[p.type],sea=new THREE.Color(T.c),deep=sea.clone().multiplyScalar(.45),veg=new THREE.Color(VEG[p.veg]);
+  const land=['terran','ocean','jungle'].includes(p.type)?veg:new THREE.Color(T.land).lerp(veg,.2);
+  const mount=land.clone().lerp(new THREE.Color('#8a7a66'),.65),snow=new THREE.Color('#f4f8fb'),lava=new THREE.Color('#ff6a1a'),shore=new THREE.Color('#d8c89a'),tmp=new THREE.Color();
+  const sl=T.sea,caps=['terran','ocean','jungle','ice'].includes(p.type),bio=p.bio;
+  for(let y=0;y<TH;y++){const ly=(y+.5)/TH,lat=Math.abs(.5-ly)*2;
+    for(let x=0;x<TW;x++){const i=y*TW+x,v=hm[i],b=bio&&v>=sl?bio[i]:0;
+      if(p.type==='gas'){const b=.5+.5*Math.sin(ly*30+v*9+Math.sin(ly*80)*.4);tmp.copy(sea).lerp(land,b);tmp.multiplyScalar(.8+.4*v);}
+      else{
+        if(v<sl)tmp.copy(deep).lerp(sea,clamp((v-(sl-.16))/.16,0,1));
+        else if(v>sl+.13)tmp.copy(b?BIOM[b]:mount).lerp(snow,clamp((v-sl-.17)/.08,0,1)*.85);
+        else tmp.copy(b?BIOC[b]:land).lerp(b?BIOM[b]:mount,(v-sl)/.13*.45);
+        if(b===5&&(v*97%1)<.08)tmp.copy(lava);
+        if(p.type==='volcanic'&&v>=sl&&Math.abs(v-sl-.05)<.012)tmp.copy(lava);
+        if(p.type==='volcanic'&&v<sl)tmp.copy(lava).multiplyScalar(.35+.5*(v/sl));
+        if(caps&&!b&&lat>.84+(v-.5)*.5)tmp.copy(snow);
+        tmp.multiplyScalar(.86+.28*v);
+      }
+      d[i*4]=clamp(tmp.r*255,0,255);d[i*4+1]=clamp(tmp.g*255,0,255);d[i*4+2]=clamp(tmp.b*255,0,255);d[i*4+3]=255;}}
+  ctx.putImageData(img,0,0);p.tex=new THREE.CanvasTexture(c);p.tex.anisotropy=4;return p.tex;
+}
+function surfaceMaps(p){
+  if(p.maps)return p.maps;const hm=heightmap(p),sl=PT[p.type].sea;
+  const hc=cvs(TW,TH),hx=hc.getContext('2d'),hi=hx.createImageData(TW,TH),rc=cvs(TW,TH),rx=rc.getContext('2d'),r=rx.createImageData(TW,TH);
+  for(let i=0;i<TW*TH;i++){const v=hm[i],h=clamp((Math.max(v,sl)-sl)*4,0,1)*255,o=v<sl&&p.type!=='volcanic';
+    hi.data[i*4]=hi.data[i*4+1]=hi.data[i*4+2]=h;hi.data[i*4+3]=255;r.data[i*4]=r.data[i*4+2]=0;r.data[i*4+1]=o?70:235;r.data[i*4+3]=255;}
+  hx.putImageData(hi,0,0);rx.putImageData(r,0,0);
+  const cc=cvs(TW,TH),cx2=cc.getContext('2d'),ci=cx2.createImageData(TW,TH),cd=ci.data;
+  for(let y=0;y<TH;y++){const lat=(.5-(y+.5)/TH)*Math.PI,cl=Math.cos(lat),sl2=Math.sin(lat),band=.75+.25*Math.cos(lat*6);
+    for(let x=0;x<TW;x++){const lon=(x+.5)/TW*6.2832,f=fbmN(cl*Math.cos(lon)*3+p.seed*.7,sl2*3*1.4,cl*Math.sin(lon)*3,4),a=clamp((f-.53)*4,0,1)*band,k=(y*TW+x)*4;
+      cd[k]=cd[k+1]=cd[k+2]=245;cd[k+3]=a*190;}}
+  cx2.putImageData(ci,0,0);
+  const lc=cvs(TW,TH);
+  return p.maps={height:new THREE.CanvasTexture(hc),rough:new THREE.CanvasTexture(rc),clouds:new THREE.CanvasTexture(cc),lightsCanvas:lc,lights:new THREE.CanvasTexture(lc)};
+}
+// city lights on the night side grow with each people's technology
+function paintCities(p){
+  const L=p.life;if(!L||!p.maps)return;const c=p.maps.lightsCanvas,g=c.getContext('2d');g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,TW,TH);g.globalCompositeOperation='lighter';
+  const sea=PT[p.type].sea;
+  for(const pe of L.peoples){const k=clamp((pe.tech-2.5)/6,0,1);if(k<=0)continue;
+    const cx0=((((Math.PI-pe.lon)%6.2832)+6.2832)%6.2832)/6.2832*TW,cy0=(Math.PI/2-pe.lat)/Math.PI*TH,n=Math.floor((10+Math.log10(pe.pop)*16)*k),spread=4+k*16,sx=1/Math.max(.3,Math.cos(pe.lat));
+    for(let i=0;i<n;i++){let x=cx0+gauss()*spread*sx,y=cy0+gauss()*spread*.7;x=((x%TW)+TW)%TW;if(y<0||y>=TH)continue;if(p.hm[Math.floor(y)*TW+Math.floor(x)]<sea)continue;
+      const a=rnd(.25,.9)*k;g.fillStyle=`rgba(255,${ri(170,215)},${ri(90,140)},${a})`;const s=Math.random()<.15?2:1.2;g.fillRect(x,y,s,s);}}
+  p.maps.lights.needsUpdate=true;
+}
+
+/* ================= levels ================= */
+function buildUniverseLevel(){
+  picks=[];clearLabels();
+  for(const g of G.galaxies){picks.push(g.hit);addLabel(g.anchor,g.name,{ref:g});}
+  for(const q of G.quasars){picks.push(q.hit);addLabel(q.anchor,q.name,{ref:q});}
+}
+function isInUniverse(o){let p=o;while(p){if(p===LV.universe)return true;p=p.parent;}return false;}
+function buildGalaxyLevel(g){
+  clearGroup(LV.galaxy);picks=[];clearLabels();G.rings=G.rings.filter(isInUniverse);
+  const spin=new THREE.Group();LV.galaxy.add(spin);G.detailSpin=spin;
+  const cl=galaxyCloud(g,GAL_R,MOBILE?26000:48000,true);spin.add(cl.stars);if(cl.dust)spin.add(cl.dust);
+  LV.galaxy.add(glowSprite(new THREE.Color().setHSL(.1,.55,.75),GAL_R*.5,.85));
+  if(g.type==='spiral'){
+    for(let i=0;i<(MOBILE?10:18);i++){const r=rnd(.3,.92),[x,z]=armXZ(g,r,i%g.arms,gauss()*.05),s=nebSprite(pick(['hii','hii','teal','cliffs']),GAL_R*rnd(.06,.14),rnd(.35,.6));s.position.set(x*GAL_R,0,z*GAL_R);spin.add(s);}
+    for(let i=0;i<(MOBILE?5:9);i++){const r=rnd(.25,.85),[x,z]=armXZ(g,r,i%g.arms,-.13),s=nebSprite('dust',GAL_R*rnd(.12,.22),.5);s.position.set(x*GAL_R,0,z*GAL_R);spin.add(s);}
+  }
+  {const A=newBuf(),c=new THREE.Color();for(const w of genWild(g)){c.set(STAR[w.cls].c);pushPt(A,w.x*GAL_R,w.y*GAL_R,w.z*GAL_R,c,STAR[w.cls].s*.3);}spin.add(makePoints(A,{maxPx:22}));}
+  for(const s of g.stars)buildStarNode(s);
+}
+function buildStarNode(s){
+  const st=STAR[s.cls],grp=new THREE.Group();grp.position.set(s.x*GAL_R,s.y*GAL_R,s.z*GAL_R);
+  grp.add(glowSprite(st.c,st.s*3.4,.95,SPIKE));grp.add(glowSprite(st.c,st.s*1.1,.9));
+  const hit=pickSphere(3.2,{kind:'star',ref:s});grp.add(hit);picks.push(hit);
+  G.detailSpin.add(grp);addLabel(grp,s.name,{ref:s,dy:12});
+  if(G.cradle&&G.cradle.s===s)ring(grp,st.s*.9);
+  return grp;
+}
+function buildSystemLevel(s){
+  clearGroup(LV.system);picks=[];clearLabels();G.sysPlanets=[];G.rings=G.rings.filter(isInUniverse);
+  const st=STAR[s.cls],col=new THREE.Color(st.c),R=st.s*.45;
+  const sun=new THREE.Mesh(new THREE.SphereGeometry(R,48,32),sunMaterial(col,R));LV.system.add(sun);
+  LV.system.add(glowSprite(col,st.s*3.2,.95));LV.system.add(glowSprite(col,st.s*9,.35));LV.system.add(glowSprite(col.clone().lerp(new THREE.Color(1,1,1),.4),st.s*11,.75,SPIKE));
+  LV.system.add(new THREE.PointLight(col.clone().lerp(new THREE.Color(1,1,1),.6),1.7,0));
+  const key=pick(['cliffs','teal','violet','hii','ember']);for(let i=0;i<3;i++){const n=nebSprite(key,rnd(500,900),.18);n.position.set(gauss()*600,rnd(-250,250),-900+gauss()*300);LV.system.add(n);}
+  const sa=new THREE.Object3D();sa.position.y=-st.s*.6;LV.system.add(sa);addLabel(sa,`${s.name} · ${st.d}`,{dy:18});
+  for(const p of s.planets)buildPlanetNode(p);
+}
+function buildPlanetNode(p){
+  const R=SYS_R*p.r,pts=[];for(let i=0;i<=160;i++){const a=i/160*6.2832;pts.push(new V3(Math.cos(a)*R,0,Math.sin(a)*R));}
+  const orbit=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.12}));LV.system.add(orbit);
+  const m=new THREE.Mesh(new THREE.SphereGeometry(p.size*.34,40,24),new THREE.MeshStandardMaterial({map:planetTexture(p),roughness:.85}));
+  m.userData={kind:'planet',ref:p};LV.system.add(m);picks.push(m);
+  if(p.type!=='gas'){const a=new THREE.Mesh(new THREE.SphereGeometry(p.size*.34*1.08,32,20),atmoMaterial(ATMO[p.type],false));m.add(a);}
+  const hit=pickSphere(Math.max(2.4,p.size*.42),{kind:'planet',ref:p});m.add(hit);picks.push(hit);
+  if(p.type==='gas'){const rg=new THREE.Mesh(new THREE.RingGeometry(p.size*.48,p.size*.72,64),new THREE.MeshBasicMaterial({color:0xd9c39a,transparent:true,opacity:.45,side:THREE.DoubleSide}));rg.rotation.x=Math.PI/2.3;m.add(rg);}
+  G.sysPlanets.push({p,m});addLabel(m,p.name+(p.life?' ✦':''),{ref:p,gold:!!p.life,dy:p.size*.8+8});
+  if(G.cradle&&G.cradle.p===p)ring(m,p.size*.6);
+  return m;
+}
+const ATMO={terran:'#5aa0ff',ocean:'#4f95ff',jungle:'#6fd0b0',desert:'#ffb070',ice:'#cfefff',volcanic:'#ff6a3a',gas:'#ffd9a0'};
+const SUN_DIR=new V3(-30,18,22).normalize();
+function buildPlanetLevel(p){
+  clearGroup(LV.planet);picks=[];clearLabels();G.rings=G.rings.filter(isInUniverse);G.markIds='';
+  const gas=p.type==='gas',maps=gas?null:surfaceMaps(p);
+  const mat=new THREE.MeshStandardMaterial({map:planetTexture(p),roughness:1,metalness:0});
+  if(maps){mat.bumpMap=maps.height;mat.bumpScale=.45;mat.displacementMap=maps.height;mat.displacementScale=.5;mat.roughnessMap=maps.rough;mat.emissive=new THREE.Color(0xffc27a);mat.emissiveMap=maps.lights;mat.emissiveIntensity=1.6;
+    mat.onBeforeCompile=sh=>{sh.uniforms.uSunView=SUNVIEW;sh.fragmentShader='uniform vec3 uSunView;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance*=smoothstep(.12,-.22,dot(normal,uSunView));');};}
+  const m=new THREE.Mesh(new THREE.SphereGeometry(PLANET_R,128,80),mat);m.userData={kind:'surface'};LV.planet.add(m);G.pMesh=m;picks.push(m);
+  if(maps){const cl=new THREE.Mesh(new THREE.SphereGeometry(PLANET_R*1.06,96,64),new THREE.MeshStandardMaterial({map:maps.clouds,transparent:true,depthWrite:false,roughness:1}));LV.planet.add(cl);G.clouds=cl;}else G.clouds=null;
+  G.atmoMats=[];
+  if(!gas){for(const [r,back] of [[1.04,false],[1.13,true]]){const am=atmoMaterial(ATMO[p.type],back);am.userData.base=new THREE.Color(ATMO[p.type]);G.atmoMats.push(am);LV.planet.add(new THREE.Mesh(new THREE.SphereGeometry(PLANET_R*r,96,64),am));}}
+  else{const rg=new THREE.Mesh(new THREE.RingGeometry(PLANET_R*1.4,PLANET_R*2.2,160),new THREE.MeshStandardMaterial({color:0xd9c39a,transparent:true,opacity:.55,side:THREE.DoubleSide}));rg.rotation.x=Math.PI/2.3;LV.planet.add(rg);}
+  const sunL=new THREE.DirectionalLight(0xfff4e0,1.05);sunL.position.copy(SUN_DIR).multiplyScalar(50);LV.planet.add(sunL);
+  const sunS=glowSprite(STAR[G.star.cls].c,260,.9,SPIKE);sunS.position.copy(SUN_DIR).multiplyScalar(900);LV.planet.add(sunS);
+  for(let i=0;i<2;i++){const n=nebSprite(pick(['cliffs','teal','violet']),rnd(700,1100),.16);n.position.set(gauss()*700,rnd(-300,300),-1400);LV.planet.add(n);}
+  const markers=new THREE.Group();m.add(markers);G.markers=markers;
+  if(p.life)paintCities(p);
+  updateMarkers(true);applyWorldSettings(p);if(p.life)updateSettlements();
+}
+function updateMarkers(force){
+  const p=G.planet;if(G.view!=='planet'||!p||!p.life||!G.markers)return;
+  const L=p.life,ids=L.peoples.map(x=>x.id).join();
+  if(ids!==G.markIds||force){
+    clearGroup(G.markers);picks=[G.pMesh];clearLabels();G.markIds=ids;G.markObj={};
+    for(const pe of L.peoples){
+      const n=new V3(Math.cos(pe.lat)*Math.cos(pe.lon),Math.sin(pe.lat),Math.cos(pe.lat)*Math.sin(pe.lon));
+      const grp=new THREE.Group();grp.position.copy(n.multiplyScalar(PLANET_R+.55));
+      const core=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshBasicMaterial({color:0xffffff}));grp.add(core);
+      const glow=glowSprite(0xffffff,1,.8);grp.add(glow);
+      const hit=pickSphere(.9,{kind:'people',ref:pe});grp.add(hit);picks.push(hit);
+      G.markers.add(grp);G.markObj[pe.id]={grp,core,glow};
+      addLabel(grp,pe.name,{ref:pe,face:new V3(0,0,0),dy:-26});
+    }
+  }
+  for(const pe of L.peoples){const o=G.markObj[pe.id];if(!o)continue;const r=pe.faith&&rel(L,pe.faith);
+    const col=r?new THREE.Color().setHSL(r.hue/360,.85,.6):new THREE.Color(.85,.85,.85);
+    const s=clamp(Math.log10(pe.pop)*.03,.06,.2);o.core.scale.setScalar(s);o.core.material.color.copy(col);o.glow.material.color.copy(col);o.glow.scale.setScalar(s*2.6);o.glow.material.opacity=.55;}
+}
+
+
+/* ================= the endless cosmos ================= */
+// Space is cut into regions that are created as you approach and forgotten behind you.
+// The same region always regrows the same way, so the universe is consistent but has no edge.
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const srng=(i,j,k)=>mulberry32((Math.imul(i,73856093)^Math.imul(j,19349663)^Math.imul(k,83492791)^G.seed)>>>0);
+function wordR(r,a=2,b=3){const n=a+Math.floor(r()*(b-a+1));let s='';for(let i=0;i<n;i++)s+=SYL[Math.floor(r()*SYL.length)];return cap(s);}
+const gR=r=>Math.sqrt(-2*Math.log(1-r()+1e-9))*Math.cos(6.2832*r());
+const LY_PER_UNIT=1600;
+function fmtLy(v){v*=LY_PER_UNIT;return v<1e6?`${Math.max(1,Math.round(v/1000))} thousand light-years`:v<1e9?`${(v/1e6).toFixed(1)} million light-years`:`${(v/1e9).toFixed(2)} billion light-years`;}
+// a distant galaxy drawn in the shader: its disk turns edge-on or face-on as you move around it
+const IMP_VS=`attribute vec3 acol;attribute float sz;attribute vec3 nrm;attribute vec4 prm;uniform float uScale,uPR;varying vec3 vC;varying vec4 vP;varying float vF;
+void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float ps=sz*2.4*uScale/max(1.,-mv.z);
+vec3 nv=normalize(normalMatrix*nrm);vP=vec4(prm.x,atan(nv.y,nv.x)+1.5708,max(abs(nv.z),.13),prm.y);
+vC=acol*clamp(ps/3.,.12,1.);vF=prm.w>.5?1.-smoothstep(70.*uPR,130.*uPR,ps):1.;gl_PointSize=clamp(ps,1.5,320.);}`;
+const IMP_FS=`uniform float uOpacity;varying vec3 vC;varying vec4 vP;varying float vF;
+void main(){vec2 q=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y)*2.;float ca=cos(vP.y),sa=sin(vP.y);vec2 p=vec2(ca*q.x+sa*q.y,(-sa*q.x+ca*q.y)/vP.z);
+float r=length(p);if(r>1.||vF<.01)discard;float core=exp(-r*r*70.)*1.3+exp(-r*r*14.)*.45;float a;
+if(vP.x<.5){float th=atan(p.y,p.x),arms=floor(vP.w),tw=fract(vP.w)*12.;float s=.5+.5*cos(arms*th-tw*log(r+.03));a=core+pow(s,3.)*exp(-r*3.)*1.1+exp(-r*5.)*.25;}
+else if(vP.x<1.5){a=core*.6+exp(-r*r*5.)*.85;}
+else{float n=.5+.5*sin(p.x*7.+vP.w*3.)*sin(p.y*9.-vP.w*2.);a=core*.4+n*exp(-r*2.6)*.9;}
+a*=1.-smoothstep(.72,1.,r);vec3 col=mix(vC,vec3(1.,.93,.8)*max(vC.r,max(vC.g,vC.b)),clamp(core*.6,0.,1.));gl_FragColor=vec4(col*a*vF*uOpacity,1.);}`;
+const COS={S:5000,R:2,map:new Map(),queue:[],cur:'',prom:new Map(),hoverT:0,hudT:0};
+COS.mat=new THREE.ShaderMaterial({uniforms:{uScale:U_SCALE,uPR:{value:PR},uOpacity:{value:1}},vertexShader:IMP_VS,fragmentShader:IMP_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+const cosmicDensity=(i,j,k)=>fbmN(i*.31+(G.seed%997)*.013,j*.31+5.2,k*.31+9.7,3);
+function genSector(i,j,k){
+  const r=srng(i,j,k),S=COS.S,ox=i*S,oy=j*S,oz=k*S,d=cosmicDensity(i,j,k),gals=[],grp=new THREE.Group(),c=new THREE.Color(),rr=(a,b)=>a+r()*(b-a);
+  grp.position.set(ox,oy,oz);
+  const add=(x,y,z,core)=>{
+    if(Math.hypot(x,y,z)<800)return;const u=r(),type=core?(u<.62?1:u<.9?0:2):(u<.7?0:u<.85?1:2);
+    if(type===1)c.setHSL(rr(.07,.11),rr(.4,.6),rr(.6,.72));else if(type===2)c.setHSL(rr(.58,.66),.55,rr(.65,.75));else c.setHSL(r()<.55?rr(.56,.63):rr(.08,.12),rr(.25,.5),rr(.62,.78));
+    const n=new V3(gR(r),gR(r),gR(r)).normalize();
+    gals.push({id:`${i},${j},${k}#${gals.length}`,idx:gals.length,name:wordR(r),x,y,z,R:type===1?rr(26,50):rr(18,40),type,col:[c.r,c.g,c.b],nrm:[n.x,n.y,n.z],arms:2+Math.floor(r()*3),tw:rr(4.2,7.2),spin:rr(.02,.06)*(r()<.5?-1:1)});
+  };
+  const nodes=d>.6?2+Math.floor(r()*3):d>.5?1+Math.floor(r()*2):d>.42?1:0,glows=[];
+  for(let n=0;n<nodes;n++){
+    const cx=ox+r()*S,cy=oy+r()*S,cz=oz+r()*S,cnt=Math.floor(12+r()*80*d),sig=rr(140,320);
+    for(let m=0;m<cnt;m++){const gx=gR(r)*sig,gy=gR(r)*sig*.8,gz=gR(r)*sig;add(cx+gx,cy+gy,cz+gz,Math.hypot(gx,gy,gz)<sig*.6);}
+    if(cnt>45)glows.push([cx,cy,cz,sig]);
+    for(let f=0;f<1+Math.floor(r()*2);f++){const dir=new V3(gR(r),gR(r),gR(r)).normalize(),len=rr(1800,4200),m2=Math.floor(8+r()*36*d);
+      for(let m=0;m<m2;m++){const t=r();add(cx+dir.x*len*t+gR(r)*70,cy+dir.y*len*t+gR(r)*70,cz+dir.z*len*t+gR(r)*70,false);}}
+  }
+  for(let m=0,f=Math.floor(r()*18*d);m<f;m++)add(ox+r()*S,oy+r()*S,oz+r()*S,false);
+  const sec={key:`${i},${j},${k}`,i,j,k,grp,gals,quasars:[],pts:null};
+  if(gals.length){
+    const P=new Float32Array(gals.length*3),C=new Float32Array(gals.length*3),Z=new Float32Array(gals.length),N=new Float32Array(gals.length*3),M=new Float32Array(gals.length*4);
+    gals.forEach((g,q)=>{P.set([g.x-ox,g.y-oy,g.z-oz],q*3);C.set(g.col,q*3);Z[q]=g.R;N.set(g.nrm,q*3);M.set([g.type,g.arms+g.tw/12,0,0],q*4);});
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('acol',new THREE.BufferAttribute(C,3));
+    geo.setAttribute('sz',new THREE.BufferAttribute(Z,1));geo.setAttribute('nrm',new THREE.BufferAttribute(N,3));geo.setAttribute('prm',new THREE.BufferAttribute(M,4));
+    const pts=new THREE.Points(geo,COS.mat);pts.userData.keepMat=true;grp.add(pts);sec.pts=pts;
+  }
+  for(const [cx,cy,cz,sig] of glows){const s=glowSprite(new THREE.Color().setHSL(rr(.07,.12),.5,.6),sig*3.2,.06);s.position.set(cx-ox,cy-oy,cz-oz);grp.add(s);}
+  if(r()<.12&&NEB.cliffs){const key=['cliffs','hii','teal','violet','ember'][Math.floor(r()*5)],ctr=new V3(r()*S,r()*S,r()*S);
+    for(let m=0;m<3;m++){const s=nebSprite(key,rr(700,1400),rr(.06,.11));s.position.set(ctr.x+gR(r)*300,ctr.y+gR(r)*200,ctr.z+gR(r)*300);grp.add(s);}}
+  if(r()<.07){const q={name:wordR(r,1,2)+'-'+Math.floor(100+r()*900),x:ox+r()*S,y:oy+r()*S,z:oz+r()*S,R:14};sec.quasars.push(q);
+    const qg=new THREE.Group();qg.position.set(q.x-ox,q.y-oy,q.z-oz);qg.add(glowSprite(0xd6e4ff,40,1));qg.add(glowSprite(0xffffff,110,.9,SPIKE));
+    const disk=new THREE.Mesh(new THREE.RingGeometry(3,16,64),new THREE.MeshBasicMaterial({color:0xffa65a,transparent:true,opacity:.5,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));disk.rotation.set(r()*3,r()*3,0);qg.add(disk);grp.add(qg);}
+  return sec;
+}
+function dropSector(s){for(const g of s.gals)if(COS.prom.has(g.id))demote(g.id);LV.universe.remove(s.grp);disposeTree(s.grp);COS.map.delete(s.key);}
+function updateCosmos(){
+  const S=COS.S,c=camera.position,ci=Math.floor(c.x/S),cj=Math.floor(c.y/S),ck=Math.floor(c.z/S),key=ci+','+cj+','+ck,R=COS.R;
+  if(key!==COS.cur){COS.cur=key;COS.queue=[];
+    for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++)for(let k=-R;k<=R;k++){const kk=(ci+i)+','+(cj+j)+','+(ck+k);if(!COS.map.has(kk))COS.queue.push([ci+i,cj+j,ck+k,i*i+j*j+k*k]);}
+    COS.queue.sort((a,b)=>a[3]-b[3]);
+    for(const s of [...COS.map.values()])if(Math.max(Math.abs(s.i-ci),Math.abs(s.j-cj),Math.abs(s.k-ck))>R+1)dropSector(s);
+  }
+  for(let n=0;COS.queue.length&&n<8;n++){const [i,j,k]=COS.queue.shift(),kk=i+','+j+','+k;if(COS.map.has(kk))continue;const s=genSector(i,j,k);COS.map.set(kk,s);LV.universe.add(s.grp);}
+}
+// close galaxies grow from a painted disk into a full 3D swirl of stars
+function promote(g,s){
+  const grp=new THREE.Group();grp.position.set(g.x,g.y,g.z);
+  const disk=new THREE.Group();disk.quaternion.setFromUnitVectors(new V3(0,1,0),new V3().fromArray(g.nrm));grp.add(disk);
+  const spin=new THREE.Group();disk.add(spin);
+  const cl=galaxyCloud({type:g.type===0?'spiral':'elliptical',arms:g.arms,tw:g.tw},g.R,MOBILE?3500:6500,false);
+  cl.stars.material.uniforms.uOpacity.value=0;spin.add(cl.stars);if(cl.dust){cl.dust.material.uniforms.uOpacity.value=0;spin.add(cl.dust);}
+  const glow=glowSprite(new THREE.Color().fromArray(g.col).lerp(new THREE.Color(1,.9,.75),.5),g.R*.6,0);grp.add(glow);
+  const anchor=new THREE.Object3D();anchor.position.y=-g.R*.6;grp.add(anchor);
+  LV.universe.add(grp);const lb=addLabel(anchor,g.name,{ref:g});
+  if(s.pts){const a=s.pts.geometry.attributes.prm;a.setW(g.idx,1);a.needsUpdate=true;}
+  const p={grp,spin,stars:cl.stars,dust:cl.dust,glow,lb,s,g};COS.prom.set(g.id,p);return p;
+}
+function removeLabel(L){if(!L)return;L.el.remove();const i=labels.indexOf(L);if(i>=0)labels.splice(i,1);}
+function demote(id){const p=COS.prom.get(id);if(!p)return;LV.universe.remove(p.grp);disposeTree(p.grp);removeLabel(p.lb);
+  if(p.s.pts&&COS.map.has(p.s.key)){const a=p.s.pts.geometry.attributes.prm;a.setW(p.g.idx,0);a.needsUpdate=true;}COS.prom.delete(id);}
+function demoteAll(){for(const id of [...COS.prom.keys()])demote(id);}
+function updateLOD(dt){
+  const c=camera.position,k=U_SCALE.value/PR,S=COS.S,ci=Math.floor(c.x/S),cj=Math.floor(c.y/S),ck=Math.floor(c.z/S),cand=[];
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++){const s=COS.map.get((ci+i)+','+(cj+j)+','+(ck+q));if(!s)continue;
+    for(const g of s.gals){const d=Math.hypot(g.x-c.x,g.y-c.y,g.z-c.z),ps=g.R*2.4*k/Math.max(1,d);if(ps>55)cand.push([ps,g,s]);}}
+  cand.sort((a,b)=>b[0]-a[0]);const top=cand.slice(0,MOBILE?5:8),keep=new Set(top.map(x=>x[1].id));
+  for(const id of [...COS.prom.keys()])if(!keep.has(id))demote(id);
+  for(const [ps,g,s] of top){const p=COS.prom.get(g.id)||promote(g,s),f=clamp((ps-70)/60,0,1);
+    p.stars.material.uniforms.uOpacity.value=f;if(p.dust)p.dust.material.uniforms.uOpacity.value=f*.6;p.glow.material.opacity=f*.8;p.spin.rotation.y+=g.spin*dt;}
+}
+// find what is under the pointer anywhere in the universe, near or very far
+const _vp=new THREE.Matrix4();
+function pickCosmos(sx,sy,minPx){
+  _vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);const e=_vp.elements,k=U_SCALE.value/PR;let best=null,bs=1e9;
+  const test=(x,y,z,R,kind,ref)=>{const w=e[3]*x+e[7]*y+e[11]*z+e[15];if(w<=1)return;
+    const px=((e[0]*x+e[4]*y+e[8]*z+e[12])/w+1)/2*W,py=(1-(e[1]*x+e[5]*y+e[9]*z+e[13])/w)/2*H,rp=R*k/w,dd=Math.hypot(px-sx,py-sy);
+    if(dd<Math.max(minPx,rp*.9)){const sc=dd/Math.max(minPx,rp)+w*1e-6;if(sc<bs){bs=sc;best={kind,ref,pos:new V3(x,y,z),R};}}};
+  for(const g of G.galaxies)test(g.pos[0],g.pos[1],g.pos[2],g.R,'galaxy',g);
+  for(const q of G.quasars)test(q.pos[0],q.pos[1],q.pos[2],14,'quasar',q);
+  for(const s of COS.map.values()){for(const g of s.gals)test(g.x,g.y,g.z,g.R,'imp',g);for(const q of s.quasars)test(q.x,q.y,q.z,q.R,'quasar',q);}
+  return best;
+}
+function galaxyFromImp(im){
+  let g=G.visited.get(im.id);if(g)return g;
+  g={name:im.name,pos:[im.x,im.y,im.z],type:im.type===0?'spiral':'elliptical',R:im.R,hue:ri(0,360),spin:im.spin,arms:im.arms,tw:im.tw,stars:[],imp:im.id};
+  G.visited.set(im.id,g);return g;
+}
+function travelTo(pos,near,msg){
+  const d=camera.position.distanceTo(pos);G.autoRot=false;
+  flyTo(pos,near,null,clamp(.9+Math.log10(d/near+1)*1.1,1,5));if(msg)toast(msg,4500);
+}
+function wander(){
+  const c=camera.position,opts=[];
+  for(const s of COS.map.values())for(const g of s.gals){const d=Math.hypot(g.x-c.x,g.y-c.y,g.z-c.z);if(d>3500&&d<11000)opts.push([g,d]);}
+  if(!opts.length){const dir=new V3(gauss(),gauss()*.5,gauss()).normalize();return travelTo(c.clone().addScaledVector(dir,8000),600,'You set out into the dark between the galaxies.');}
+  const [g,d]=pick(opts);chime(330);travelTo(new V3(g.x,g.y,g.z),g.R*3.2,`Wandering to the galaxy ${g.name}, ${fmtLy(d)} away. Touch it when you arrive to enter.`);
+}
+function goHome(){chime(262);travelTo(new V3(0,0,0),700,'Returning to the place of First Light.');}
+function updateHud(){
+  const el=$('#where');if(G.view!=='universe'||G.phase!=='play'){el.classList.add('hide');return;}
+  el.classList.remove('hide');let n=G.galaxies.length;for(const s of COS.map.values())n+=s.gals.length;
+  const d=controls.target.length();el.textContent=`${d<300?'At the place of First Light':fmtLy(d)+' from First Light'} · ${n.toLocaleString()} galaxies around you · the universe has no edge`;
+}
+// every point of light in a galaxy is a star you can visit
+function genWild(g){
+  if(g.wild)return g.wild;g.wild=[];if(!g.wseed)g.wseed=ri(1,2e9);const q=mulberry32(g.wseed),CL=['O','B','A','F','F','G','G','G','K','K','K','M','M','M','M'];
+  for(let i=0;i<460;i++){let x,y,z;
+    if(g.type==='spiral'){const r=Math.pow(q(),.7)*.93+.06,[ax,az]=armXZ(g,r,i%g.arms,gR(q)*.16);x=ax+gR(q)*.02;z=az+gR(q)*.02;y=gR(q)*.014;}
+    else{const v=new V3(gR(q),gR(q)*.6,gR(q)).multiplyScalar(Math.abs(gR(q))*.25+.05);x=v.x;y=v.y;z=v.z;}
+    g.wild.push({name:wordR(q,2,2),cls:CL[Math.floor(q()*CL.length)],x,y,z,planets:null,wild:true});}
+  for(const w of g.wsave||[])if(g.wild[w.i])g.wild[w.i].planets=w.planets;
+  return g.wild;
+}
+function genPlanets(s){
+  if(s.planets)return;s.planets=[];let r=rnd(.18,.3);const n=s.cls==='M'?ri(1,4):ri(2,8);
+  for(let i=0;i<n&&r<1.08;i++){makePlanet(s,r,rnd(6.2832));r+=rnd(.09,.2);}
+}
+function pickStar(sx,sy){
+  const g=G.gal;if(!g||!G.detailSpin)return null;G.detailSpin.updateMatrixWorld();const m=G.detailSpin.matrixWorld,v=new V3();let best=null,bd=1e9;
+  for(const s of [...g.stars,...(g.wild||[])]){v.set(s.x*GAL_R,s.y*GAL_R,s.z*GAL_R).applyMatrix4(m);const w=v.clone().project(camera);if(w.z>1)continue;
+    const px=(w.x+1)/2*W,py=(1-w.y)/2*H,raw=Math.hypot(px-sx,py-sy),d=raw-(s.wild?0:16);if(raw<(s.wild?18:24)&&d<bd){bd=d;best={s,pos:v.clone()};}}
+  return best;
+}
+
+
+/* ================= the Creator of Light (from the concept videos) ================= */
+// A figure made of tens of thousands of points of light: open arms, a world at its chest,
+// light streaming down from its robe, a galaxy turning around it.
+const CREATOR_VS=`attribute vec3 acol;attribute float sz;attribute float ph;attribute float flow;uniform float uScale,uTime,uOpacity;varying vec3 vC;varying float vA;
+void main(){vec3 p=position;float fl=flow*fract(uTime*.07+ph);p.y-=fl*16.;p.x*=1.+fl*.35;p.z*=1.+fl*.35;
+vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;vC=acol*(.72+.28*sin(uTime*(1.4+ph*3.)+ph*40.));
+vA=uOpacity*(1.-fl*fl);gl_PointSize=clamp(sz*uScale/max(1.,-mv.z),1.,36.);}`;
+const CREATOR_FS=`varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord-.5;float d=dot(p,p)*4.;if(d>1.)discard;gl_FragColor=vec4(vC*(exp(-d*5.)+.1*(1.-d))*vA,1.);}`;
+function segD(px,py,pz,ax,ay,az,bx,by,bz,ra,rb){const bax=bx-ax,bay=by-ay,baz=bz-az,pax=px-ax,pay=py-ay,paz=pz-az,h=clamp((pax*bax+pay*bay+paz*baz)/(bax*bax+bay*bay+baz*baz),0,1);
+  return Math.hypot(pax-bax*h,pay-bay*h,paz-baz*h)-(ra+(rb-ra)*h);}
+function creatorSDF(x,y,z){
+  let d=Math.hypot(x,y-31,z*1.1)-3.7;                                  // head
+  d=Math.min(d,segD(x,y,z,0,26.5,0,0,29.5,0,1.7,1.6));                   // neck
+  d=Math.min(d,segD(x,y,z*1.35,0,13,0,0,24.5,0,4.2,5.6));                 // torso
+  for(const s of [1,-1]){
+    d=Math.min(d,segD(x,y,z,s*4.6,24.2,0,s*14,21.2,1.6,1.9,1.55));       // upper arm
+    d=Math.min(d,segD(x,y,z,s*14,21.2,1.6,s*22.5,19.8,3.6,1.55,1.3));    // forearm
+    d=Math.min(d,Math.hypot((x-s*24.4)/1.25,y-19.9,(z-4.4)/.8)-1.9);      // open hand
+    for(let f=0;f<4;f++)d=Math.min(d,segD(x,y,z,s*25.2,19.9+(f-1.5)*.75,4.6,s*27.6,20.9+(f-1.5)*1.05,5.4,.38,.3)); // fingers
+    d=Math.min(d,segD(x,y,z,s*24,19.4,3.7,s*24.8,17.3,5.6,.45,.35));      // thumb
+  }
+  d=Math.min(d,segD(x,y,z*1.7,0,-24,0,0,13.5,0,9.5,4.4));               // flowing robe of light
+  return d;
+}
+function buildCreatorFigure(){
+  const N=MOBILE?13000:28000,pos=[],col=[],sz=[],ph=[],fl=[],c=new THREE.Color(),hot=new THREE.Color('#fff7e0'),warm=new THREE.Color('#ffc46b'),deep=new THREE.Color('#ff9a3a');
+  let guard=0;
+  while(pos.length<N*3&&guard++<N*60){
+    const x=rnd(-28.5,28.5),y=rnd(-25,35.5),z=rnd(-7,8),d=creatorSDF(x,y,z);
+    if(d>0)continue;if(d<-.8&&Math.random()>.05)continue;
+    const chest=Math.hypot(x,y-19,z-1),k=clamp(1-chest/22,0,1);
+    c.copy(warm).lerp(hot,clamp(k*1.2+(d>-.5?.25:0),0,1));if(Math.random()<.08)c.copy(deep);
+    pos.push(x,y,z);const br=(.3+k*.35)*(d>-.35?1.25:.8);col.push(c.r*br,c.g*br,c.b*br);sz.push(rnd(.16,.36)*(Math.random()<.03?2.4:1));ph.push(Math.random());fl.push(y<12&&Math.random()<.55?1:0);
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('acol',new THREE.Float32BufferAttribute(col,3));
+  geo.setAttribute('sz',new THREE.Float32BufferAttribute(sz,1));geo.setAttribute('ph',new THREE.Float32BufferAttribute(ph,1));geo.setAttribute('flow',new THREE.Float32BufferAttribute(fl,1));
+  const pts=new THREE.Points(geo,new THREE.ShaderMaterial({uniforms:{uScale:U_SCALE,uTime:U_TIME,uOpacity:{value:0}},vertexShader:CREATOR_VS,fragmentShader:CREATOR_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  pts.frustumCulled=false;
+  const grp=new THREE.Group();grp.add(pts);
+  const halo=glowSprite(0xffd690,46,0);halo.position.set(0,20,0);grp.add(halo);
+  const rays=glowSprite(0xfff0c8,150,0,SPIKE);rays.position.set(0,20,2);grp.add(rays);
+  // the world held at its chest
+  const wp={type:'terran',seed:ri(1,9999),veg:'Great forests'};
+  const world=new THREE.Mesh(new THREE.SphereGeometry(4.6,48,32),new THREE.MeshBasicMaterial({map:planetTexture(wp),color:0xa8a8a8,transparent:true,opacity:0}));
+  world.position.set(0,18.6,6.5);grp.add(world);
+  const watm=new THREE.Mesh(new THREE.SphereGeometry(4.6*1.12,48,32),atmoMaterial('#6fb0ff',true));watm.position.copy(world.position);grp.add(watm);
+  return {grp,pts,halo,rays,world,watm};
+}
+
+/* ================= the Creature Creator (from the concept art) ================= */
+const TRAITS6=[['loyalty','Loyalty','How strongly they hold to their maker'],['intelligence','Intelligence','How quickly they learn and invent'],
+  ['spirituality','Spirituality','How readily they seek gods and keep faith'],['aggression','Aggression','How often they go to war'],
+  ['curiosity','Curiosity','How far they wander and explore'],['reproduction','Reproduction','How fast they multiply']];
+const SOUL_POINTS=300;
+const BODY_PLANS={humanoid:'Humanoid (two legs)',beast:'Beast (four legs)',winged:'Winged beast',serpent:'Serpent',insectoid:'Insectoid (six legs)',aquatic:'Aquatic'};
+const HEADS={human:'Human',feline:'Feline',lupine:'Wolf',avian:'Bird',reptilian:'Reptile',crystal:'Crystal-horned'};
+function defaultSpecies(){return {name:word(2,2)+pick(['ari','ans','ites','oni','eth']),plan:'winged',head:'feline',wings:true,hue:ri(0,360),traits:{loyalty:50,intelligence:50,spirituality:50,aggression:50,curiosity:50,reproduction:50},freeWill:true};}
+function randomSpecies(){
+  const s=defaultSpecies();s.plan=pick(Object.keys(BODY_PLANS));s.head=pick(Object.keys(HEADS));s.wings=s.plan==='winged'||Math.random()<.25;
+  const w=TRAITS6.map(()=>Math.random()+.15),sum=w.reduce((a,b)=>a+b,0);let left=SOUL_POINTS;
+  TRAITS6.forEach(([k],i)=>{const v=i<5?Math.min(100,Math.round(w[i]/sum*SOUL_POINTS)):Math.min(100,left);s.traits[k]=v;left-=v;});return s;
+}
+function buildCreature(sp){
+  const g=new THREE.Group(),hue=sp.hue/360;
+  const skin=new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(hue,.45,.52),roughness:.5,metalness:.1,emissive:new THREE.Color().setHSL(hue,.5,.06)});
+  const crys=new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL((hue+.6)%1,.85,.65),emissive:new THREE.Color().setHSL((hue+.6)%1,.9,.35),roughness:.15,metalness:.3,transparent:true,opacity:.9});
+  const gold=new THREE.MeshStandardMaterial({color:0xffd67a,emissive:0x7a5214,metalness:.7,roughness:.25});
+  const eyeM=new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL((hue+.5)%1,1,.75)});
+  const sph=(r,m,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),m);o.scale.set(sx,sy,sz);return o;};
+  const limb=(a,b,r,m)=>{const d=b.clone().sub(a),o=new THREE.Mesh(new THREE.CylinderGeometry(r*.8,r,d.length(),12),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new V3(0,1,0),d.normalize());return o;};
+  const add=o=>{g.add(o);return o;};
+  let headPos=new V3(0,2.7,0),headDir=new V3(0,0,1),wingAt=new V3(0,1.9,-.1);
+  if(sp.plan==='humanoid'){
+    add(sph(.55,skin,1,1.25,.75)).position.set(0,1.75,0);add(sph(.42,skin,1.1,.6,.8)).position.set(0,1.05,0);
+    for(const s of [1,-1]){add(limb(new V3(s*.25,1,0),new V3(s*.3,0,0),.16,skin));add(limb(new V3(s*.55,2.2,0),new V3(s*.85,1.2,.15),.12,skin));add(sph(.12,gold)).position.set(s*.86,1.18,.15);}
+  }else if(sp.plan==='beast'||sp.plan==='winged'){
+    add(sph(.62,skin,1.65,.95,.95)).position.set(0,1.25,0);add(sph(.5,skin,1.1,1,1)).position.set(.75,1.35,0);
+    for(const sx of [.6,-.6])for(const sz of [.32,-.32])add(limb(new V3(sx,1,sz),new V3(sx*1.05,0,sz),.14,skin));
+    add(limb(new V3(-.9,1.35,0),new V3(-1.7,1.9,0),.08,skin));add(sph(.14,crys)).position.set(-1.72,1.95,0);
+    add(limb(new V3(.95,1.45,0),new V3(1.3,1.95,0),.24,skin));headPos=new V3(1.45,2.15,0);headDir=new V3(1,0,0);wingAt=new V3(.35,1.75,0);
+    add(sph(.2,gold,1,.6,1.8)).position.set(.95,1.6,0);
+  }else if(sp.plan==='serpent'){
+    const pts=[];for(let i=0;i<=40;i++){const t=i/40,a=t*9;pts.push(new V3(Math.cos(a)*(1.1-t*.6),.25+t*2.1,Math.sin(a)*(1.1-t*.6)));}
+    add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),120,.22,12),skin));const e=pts[40];headPos=new V3(e.x+.15,e.y+.25,e.z);headDir=new V3(1,0,0);wingAt=new V3(e.x-.2,e.y-.4,e.z);
+  }else if(sp.plan==='insectoid'){
+    add(sph(.42,skin,1.3,.8,.9)).position.set(-.85,1.05,0);add(sph(.32,skin,1,.9,.9)).position.set(0,1.15,0);add(sph(.5,crys,1.4,.9,1)).position.set(-1.6,1.05,0);
+    for(const x of [-.25,0,.25])for(const s of [1,-1]){const k=new V3(x*1.6,1.6,s*.85);add(limb(new V3(x,1.1,s*.25),k,.05,skin));add(limb(k,new V3(x*2.2,0,s*1.25),.04,skin));}
+    headPos=new V3(.55,1.35,0);headDir=new V3(1,0,0);wingAt=new V3(-.2,1.45,0);
+    for(const s of [1,-1])add(limb(new V3(.75,1.6,s*.12),new V3(1.2,2.4,s*.4),.025,gold));
+  }else{
+    add(sph(.6,skin,1.9,.85,.7)).position.set(0,1.3,0);
+    const fin=new THREE.Mesh(new THREE.ConeGeometry(.55,.9,4),crys);fin.position.set(-1.35,1.3,0);fin.rotation.z=Math.PI/2;fin.scale.set(1,1,.25);add(fin);
+    const dor=new THREE.Mesh(new THREE.ConeGeometry(.3,.8,4),crys);dor.position.set(0,1.95,0);dor.scale.set(1,1,.2);add(dor);
+    for(const s of [1,-1]){const f=new THREE.Mesh(new THREE.ConeGeometry(.22,.7,4),crys);f.position.set(.3,1,s*.45);f.rotation.x=s*1.1;add(f);}
+    headPos=new V3(1.2,1.35,0);headDir=new V3(1,0,0);wingAt=new V3(0,1.7,0);
+  }
+  // head
+  const h=new THREE.Group();h.position.copy(headPos);h.quaternion.setFromUnitVectors(new V3(0,0,1),headDir);g.add(h);
+  const hadd=o=>{h.add(o);return o;};
+  if(sp.head==='reptilian')hadd(sph(.36,skin,.9,.75,1.4));else hadd(sph(.38,skin,1,1,1.05));
+  for(const s of [1,-1]){hadd(sph(.07,eyeM)).position.set(s*.16,.08,.33);}
+  if(sp.head==='feline'||sp.head==='lupine')for(const s of [1,-1]){const e=new THREE.Mesh(new THREE.ConeGeometry(.13,.32,4),skin);e.position.set(s*.2,.4,0);hadd(e);}
+  if(sp.head==='lupine'){const sn=new THREE.Mesh(new THREE.CylinderGeometry(.12,.17,.4,10),skin);sn.rotation.x=Math.PI/2;sn.position.set(0,-.08,.42);hadd(sn);}
+  if(sp.head==='avian'){const bk=new THREE.Mesh(new THREE.ConeGeometry(.12,.45,8),gold);bk.rotation.x=Math.PI/2;bk.position.set(0,-.05,.5);hadd(bk);}
+  if(sp.head==='reptilian')for(const s of [1,-1]){const hn=new THREE.Mesh(new THREE.ConeGeometry(.06,.3,6),gold);hn.position.set(s*.18,.3,-.15);hn.rotation.x=-.6;hadd(hn);}
+  if(sp.head==='crystal')for(const s of [-1,0,1]){const c=new THREE.Mesh(new THREE.OctahedronGeometry(.14),crys);c.scale.set(.6,2.6,.6);c.position.set(s*.2,.5-Math.abs(s)*.08,-.05);c.rotation.z=-s*.35;hadd(c);}
+  if(sp.head==='human'){const cr=new THREE.Mesh(new THREE.TorusGeometry(.3,.035,8,24),gold);cr.rotation.x=Math.PI/2;cr.position.y=.3;hadd(cr);}
+  // wings
+  if(sp.wings){
+    const shp=new THREE.Shape();shp.moveTo(0,0);shp.bezierCurveTo(.4,.9,1.4,1.5,2.3,1.3);shp.lineTo(2,.9);shp.lineTo(2.15,.6);shp.lineTo(1.75,.4);shp.lineTo(1.85,.1);shp.lineTo(1.3,-.05);shp.bezierCurveTo(.9,-.1,.4,-.15,0,0);
+    const wm=new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(hue,.4,.68),emissive:new THREE.Color().setHSL((hue+.6)%1,.6,.18),side:THREE.DoubleSide,roughness:.6,transparent:true,opacity:.95});
+    g.userData.wings=[];
+    for(const s of [1,-1]){const piv=new THREE.Group();piv.position.copy(wingAt);const w=new THREE.Mesh(new THREE.ShapeGeometry(shp,16),wm);w.rotation.y=s>0?-Math.PI/2:Math.PI/2;w.scale.set(1,1,1);piv.add(w);piv.userData.s=s;g.add(piv);g.userData.wings.push(piv);}
+  }
+  const box=new THREE.Box3().setFromObject(g),size=box.getSize(new V3()),ctr=box.getCenter(new V3());
+  const k=2.6/Math.max(size.x,size.y,size.z);g.children.forEach(c=>{c.position.sub(ctr);});const outer=new THREE.Group();outer.add(g);outer.scale.setScalar(k);outer.userData.inner=g;
+  return outer;
+}
+const CC={renderer:null,scene:null,cam:null,obj:null,spec:null};
+function ccInit(){
+  if(CC.renderer)return;
+  CC.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});CC.renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  CC.scene=new THREE.Scene();CC.cam=new THREE.PerspectiveCamera(35,1.6,.1,50);CC.cam.position.set(0,.7,4.9);CC.cam.lookAt(0,-.1,0);
+  CC.scene.add(new THREE.AmbientLight(0xffffff,.5));const k=new THREE.DirectionalLight(0xfff2d6,.95);k.position.set(3,4,5);CC.scene.add(k);const r=new THREE.DirectionalLight(0x9fc0ff,.7);r.position.set(-4,1,-3);CC.scene.add(r);
+  const halo=new THREE.Mesh(new THREE.RingGeometry(1.5,1.56,64),new THREE.MeshBasicMaterial({color:0xffd67a,transparent:true,opacity:.5}));halo.rotation.x=-Math.PI/2;halo.position.y=-1.35;CC.scene.add(halo);
+}
+function ccSet(spec){ccInit();if(CC.obj){CC.scene.remove(CC.obj);disposeTree(CC.obj);}CC.spec=spec;CC.obj=buildCreature(spec);CC.scene.add(CC.obj);}
+function ccRender(){
+  const host=document.getElementById('ccPrev');if(!host||!CC.renderer)return;
+  if(CC.renderer.domElement.parentNode!==host){host.appendChild(CC.renderer.domElement);}
+  const w=host.clientWidth||300,h=Math.round(w*.62);if(CC.w!==w){CC.w=w;CC.renderer.setSize(w,h);CC.cam.aspect=w/h;CC.cam.updateProjectionMatrix();}
+  if(CC.obj){CC.obj.rotation.y=G.t*.5;const wings=CC.obj.userData.inner.userData.wings;if(wings)for(const p of wings)p.rotation.x=p.userData.s*(.25+.35*Math.sin(G.t*3));}
+  CC.renderer.render(CC.scene,CC.cam);
+}
+const traitK=(L,k)=>L&&L.traits?L.traits[k]/50:1;
+
+/* ================= sculpting the world (from the concept art) ================= */
+const SCULPT={mode:'off',size:14,painting:false,last:0};
+function paintSurface(p,x0,y0,x1,y1){
+  // repaint a rectangle of the planet's color, height and roughness maps after the land changes
+  const hm=heightmap(p),T=PT[p.type],sea=new THREE.Color(T.c),deep=sea.clone().multiplyScalar(.45),veg=new THREE.Color(VEG[p.veg]);
+  const land=['terran','ocean','jungle'].includes(p.type)?veg:new THREE.Color(T.land).lerp(veg,.2);
+  const mount=land.clone().lerp(new THREE.Color('#8a7a66'),.65),snow=new THREE.Color('#f4f8fb'),lava=new THREE.Color('#ff6a1a'),tmp=new THREE.Color();
+  const sl=T.sea,caps=['terran','ocean','jungle','ice'].includes(p.type),w=x1-x0,h=y1-y0,bio=p.bio;
+  const cctx=p.tex.image.getContext('2d'),ci=cctx.getImageData(x0,y0,w,h),cd=ci.data;
+  const maps=p.maps,hctx=maps&&maps.height.image.getContext('2d'),hi=maps&&hctx.getImageData(x0,y0,w,h),rctx=maps&&maps.rough.image.getContext('2d'),ri2=maps&&rctx.getImageData(x0,y0,w,h);
+  for(let y=y0;y<y1;y++){const ly=(y+.5)/TH,lat=Math.abs(.5-ly)*2;
+    for(let x=x0;x<x1;x++){const i=y*TW+x,v=hm[i],k=((y-y0)*w+(x-x0))*4,b=bio&&v>=sl?bio[i]:0;
+      if(v<sl)tmp.copy(deep).lerp(sea,clamp((v-(sl-.16))/.16,0,1));
+      else if(v>sl+.13)tmp.copy(b?BIOM[b]:mount).lerp(snow,clamp((v-sl-.17)/.08,0,1)*.85);
+      else tmp.copy(b?BIOC[b]:land).lerp(b?BIOM[b]:mount,(v-sl)/.13*.45);
+      if(b===5&&(v*97%1)<.08)tmp.copy(lava);
+      if(p.type==='volcanic'&&v>=sl&&Math.abs(v-sl-.05)<.012)tmp.copy(lava);
+      if(p.type==='volcanic'&&v<sl)tmp.copy(lava).multiplyScalar(.35+.5*(v/sl));
+      if(caps&&!b&&lat>.84+(v-.5)*.5)tmp.copy(snow);
+      tmp.multiplyScalar(.86+.28*v);
+      cd[k]=clamp(tmp.r*255,0,255);cd[k+1]=clamp(tmp.g*255,0,255);cd[k+2]=clamp(tmp.b*255,0,255);cd[k+3]=255;
+      if(maps){const hh=clamp((Math.max(v,sl)-sl)*4,0,1)*255;hi.data[k]=hi.data[k+1]=hi.data[k+2]=hh;hi.data[k+3]=255;ri2.data[k]=ri2.data[k+2]=0;ri2.data[k+1]=v<sl&&p.type!=='volcanic'?70:235;ri2.data[k+3]=255;}}}
+  cctx.putImageData(ci,x0,y0);p.tex.needsUpdate=true;
+  if(maps){hctx.putImageData(hi,x0,y0);rctx.putImageData(ri2,x0,y0);maps.height.needsUpdate=true;maps.rough.needsUpdate=true;}
+}
+function sculptAt(e){
+  const p=G.planet;if(!p||!G.pMesh||p.type==='gas')return;
+  setRay(e);const hit=ray.intersectObject(G.pMesh,false)[0];if(!hit||!hit.uv)return;
+  const hm=heightmap(p),cx=hit.uv.x*TW,cy=(1-hit.uv.y)*TH,r=SCULPT.size,sign=SCULPT.mode==='raise'?1:-1,bm=SCULPT.mode[0]==='b'?+SCULPT.mode.slice(1):0,sea=PT[p.type].sea;
+  if(bm&&!p.bio)p.bio=new Uint8Array(TW*TH);
+  const y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(TH,Math.ceil(cy+r+1));let xmin=1e9,xmax=-1e9;
+  for(let y=y0;y<y1;y++){const lat=(.5-(y+.5)/TH)*Math.PI,sx=1/Math.max(.2,Math.cos(lat)),dy=(y-cy)/r;if(Math.abs(dy)>=1)continue;
+    const half=Math.sqrt(1-dy*dy)*r*sx;
+    for(let xx=Math.floor(cx-half);xx<=Math.ceil(cx+half);xx++){const dx=(xx-cx)/(r*sx),q=dx*dx+dy*dy;if(q>=1)continue;const x=((xx%TW)+TW)%TW,i=y*TW+x;
+      if(bm){if(hm[i]>=sea)p.bio[i]=bm;}else hm[i]=clamp(hm[i]+sign*.018*(1-q)*(1-q),0,1);xmin=Math.min(xmin,xx);xmax=Math.max(xmax,xx);}}
+  if(xmin<0||xmax>=TW)paintSurface(p,0,y0,TW,y1);else paintSurface(p,Math.max(0,xmin),y0,Math.min(TW,xmax+1),y1);
+  if(bm){p.bioF=biomeFactor(p);applyWorldSettings(p);}else p.sculpted=true;
+  G.shapeChanged=true;SAVE.dirty=true;if(p.life)G.setT=9;
+}
+function applyWorldSettings(p){
+  if(!G.pMesh||G.planet!==p)return;const g=p.gravity||1,a=p.atmo===undefined?1:p.atmo;
+  if(G.pMesh.material.displacementMap)G.pMesh.material.displacementScale=.5/g;
+  for(const m of G.atmoMats||[])m.uniforms.uC.value.copy(m.userData.base).multiplyScalar(a);
+  if(G.clouds)G.clouds.material.opacity=clamp(a,0,1.2)/1.2;
+  if(p.life)p.life.hab=PT[p.type].hab*worldFactor(p);
+}
+const worldFactor=p=>clamp(1-Math.abs((p.gravity||1)-1)*.35-Math.abs((p.atmo===undefined?1:p.atmo)-1)*.3+(p.bioF||0)*1.5,.25,1.1);
+function sculptPanelHTML(p){
+  return `<details id="sculptBox"${SCULPT.mode!=='off'?' open':''}><summary>⛰ Shape this world</summary>
+    <div class="row" style="margin-top:8px"><button data-sculpt="raise" class="${SCULPT.mode==='raise'?'on':''}">⛰ Raise land</button><button data-sculpt="lower" class="${SCULPT.mode==='lower'?'on':''}">🌊 Lower land</button><button data-sculpt="off" class="${SCULPT.mode==='off'?'on':''}">✋ Done</button></div>
+    <div class="row" style="margin-top:6px">${BIOMES.slice(1).map((b,i)=>`<button data-sculpt="b${i+1}" class="${SCULPT.mode==='b'+(i+1)?'on':''}">${b.label}</button>`).join('')}</div>
+    <p class="small">${SCULPT.mode==='off'?'Choose a tool, then drag across the globe. Right-drag or two fingers still move the view.':'Drag across the globe to shape it. Choose Done to spin the world again.'}</p>
+    <label for="sSize">Brush size</label><input id="sSize" type="range" min="5" max="40" value="${SCULPT.size}" style="width:100%">
+    <label for="sGrav">Gravity: <span id="sGravV">${(p.gravity||1).toFixed(2)}</span> (strong gravity flattens mountains)</label><input id="sGrav" type="range" min="0.3" max="2" step="0.01" value="${p.gravity||1}" style="width:100%">
+    <label for="sAtmo">Atmosphere: <span id="sAtmoV">${(p.atmo===undefined?1:p.atmo).toFixed(2)}</span></label><input id="sAtmo" type="range" min="0" max="1.6" step="0.01" value="${p.atmo===undefined?1:p.atmo}" style="width:100%">
+    <p class="small" id="sHab">Habitability: ${Math.round(PT[p.type].hab*worldFactor(p)*100)}%</p></details>`;
+}
+function setSculpt(mode){SCULPT.mode=mode;controls.noRotate=mode!=='off';if(mode!=='off')toast(mode==='raise'?'Drag across the world to raise mountains.':mode==='lower'?'Drag across the world to sink the land beneath the sea.':`Drag across the land to paint ${BIOMES[+mode.slice(1)].label.slice(2).toLowerCase()}.`);}
+
+
+/* ================= M2: biomes the creator paints ================= */
+const BIOMES=[null,{label:'🌲 Forest',c:'#2e7d32',hab:.1},{label:'🌾 Grassland',c:'#9bbf4a',hab:.1},{label:'🏜 Desert',c:'#d9b27a',hab:-.25},{label:'❄ Tundra',c:'#e3edf1',hab:-.25},{label:'🌋 Volcanic',c:'#3a2420',hab:-.4}];
+const BIOC=BIOMES.map(b=>b&&new THREE.Color(b.c)),BIOM=BIOC.map(c=>c&&c.clone().lerp(new THREE.Color('#8a7a66'),.5));
+function biomeFactor(p){if(!p.bio)return 0;let s=0,n=0;for(let i=0;i<p.bio.length;i+=7){n++;const b=p.bio[i];if(b)s+=BIOMES[b].hab;}return n?s/n:0;}
+
+/* ================= M2: settlements that grow with each age ================= */
+function ensureSettlementMeshes(){
+  if(G.bld&&G.bld.parent===G.pMesh)return;
+  const mat=new THREE.MeshStandardMaterial({roughness:.7,metalness:.08,emissive:0x1c150c});
+  G.bld=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat,4000);G.roof=new THREE.InstancedMesh(new THREE.ConeGeometry(.5,1,6),mat.clone(),2500);
+  // the color list must be sized for every building up front (this engine version sizes it by the current count)
+  for(const [m,n] of [[G.bld,4000],[G.roof,2500]]){m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);m.count=0;m.frustumCulled=false;G.pMesh.add(m);}
+}
+const _sq=new THREE.Quaternion(),_sq2=new THREE.Quaternion(),_sm=new THREE.Matrix4(),_sp=new V3(),_ss=new V3(),_sup=new V3(0,1,0),_sc=new THREE.Color(),_sd=new V3();
+const SET_COL={hut:'#8a6a44',stone:'#c9b48a',roofR:'#8a4a2a',tower:'#a89a80',grey:'#8a8f99',glass:'#9fd4ff',port:'#e8f0ff',plinth:'#d8ccb0'};
+function updateSettlements(){
+  const p=G.planet;if(!p||!p.life||!G.pMesh||p.type==='gas')return;ensureSettlementMeshes();
+  const L=p.life,sl=PT[p.type].sea,disp=G.pMesh.material.displacementScale||0;let nb=0,nr=0;
+  const put=(mesh,idx,base,h,w,rot,hex,j)=>{_sq.setFromUnitVectors(_sup,_sd);_sq2.setFromAxisAngle(_sup,rot);_sq.multiply(_sq2);
+    _sp.copy(_sd).multiplyScalar(PLANET_R+base+h/2);_ss.set(w,h,w);_sm.compose(_sp,_sq,_ss);mesh.setMatrixAt(idx,_sm);_sc.set(hex).multiplyScalar(.85+j*.3);mesh.setColorAt(idx,_sc);};
+  for(const pe of L.peoples){
+    const r=mulberry32((pe.id*7919+p.seed*31)>>>0),era=Math.min(9,Math.floor(pe.tech)),cnt=clamp(Math.round(Math.log10(Math.max(10,pe.pop))*(2+era*1.5)),3,130),spread=.012+.0045*Math.sqrt(cnt);
+    const faith=pe.faith&&rel(L,pe.faith);
+    for(let i=0;i<cnt;i++){
+      const d=i===0?0:Math.sqrt(r())*spread,th=r()*6.2832,lat=clamp(pe.lat+d*Math.sin(th),-1.45,1.45),lon=pe.lon+d*Math.cos(th)/Math.max(.2,Math.cos(lat)),j=r(),rot=r()*6.28;
+      const v=hmAt(p,lat,lon);if(v<sl)continue;
+      const base=disp*clamp((v-sl)*4,0,1)-.01;_sd.set(Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon));
+      if(nb>=3990||nr>=2490)break;
+      if(i===0&&faith){put(G.bld,nb++,base,.05,.2,rot,SET_COL.plinth,.5);put(G.roof,nr++,base+.05,.24,.17,rot,faith.creator?'#ffd67a':`hsl(${faith.hue},75%,60%)`,.6);continue;}
+      if(i===1&&pe.stellar){put(G.roof,nr++,base,.9,.09,rot,SET_COL.port,.8);continue;}
+      if(era===0){put(G.roof,nr++,base,.05+j*.02,.07,rot,SET_COL.hut,j);}
+      else if(era<=3){put(G.bld,nb++,base,.035,.05,rot,SET_COL.stone,j);put(G.roof,nr++,base+.035,.03,.075,rot,SET_COL.roofR,j);}
+      else if(era<=5){if(j<.18){put(G.bld,nb++,base,.13,.035,rot,SET_COL.tower,j);put(G.roof,nr++,base+.13,.05,.05,rot,SET_COL.roofR,j);}
+        else{put(G.bld,nb++,base,.045,.055,rot,SET_COL.stone,j);put(G.roof,nr++,base+.045,.035,.08,rot,SET_COL.roofR,j);}}
+      else if(era<=7)put(G.bld,nb++,base,.06+j*.16,.05,rot,SET_COL.grey,j);
+      else put(G.bld,nb++,base,.15+j*j*.4,.045,rot,SET_COL.glass,j);
+    }
+  }
+  for(const m of [G.bld,G.roof]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}
+  G.bld.count=nb;G.roof.count=nr;
+}
+
+/* ================= M2: history ================= */
+const GOLDEN=['poets and builders flourished','great temples and libraries rose','their cities shone with learning','harvests were rich and wars forgotten','their sailors found new shores'];
+function histKind(t){return /golden age/i.test(t)?'✨':/rose against/i.test(t)?'🔥':/dark age|faded|no more|conquered|war\b|holy war/i.test(t)?'⚔':/discovered|have built/i.test(t)?'⚙':/faith|god|prophet|schism|worship|missionar|decreed|wonder|temple|appeared|breathed/i.test(t)?'☀':'•';}
+function openHistory(){
+  const p=G.planet,L=p&&p.life;if(!L)return;const ev=[...L.chron].reverse();let age=-1;
+  let h=`<h2>The History of ${esc(p.name)}</h2><p style="text-align:center;font-style:italic">The ${esc(L.species)} · ${L.year} years since the Breath</p>`;
+  if(L.chronLost)h+=`<p><i>The oldest records have crumbled to dust.</i></p>`;
+  for(const c of ev){const a=Math.floor(c.y/500);if(a!==age){age=a;h+=`<h3>Years ${a*500} to ${a*500+499}</h3>`;}h+=`<p><sup>${c.y}</sup>${histKind(c.txt)} ${esc(c.txt)}</p>`;}
+  h+=`<button id="bClose">Close the history</button>`;$('#book').innerHTML=h;$('#modal').classList.remove('hide');$('#bClose').onclick=()=>$('#modal').classList.add('hide');
+}
+
+/* ================= M2: saving the universe ================= */
+// Saves go to the player's private claude.ai storage when the page has it, otherwise to this browser.
+// Each save is written in full to one of two slots before the pointer switches, so an interrupted
+// save never damages the previous one.
+const SAVE={kind:'none',db:null,uid:null,dl:null,ready:false,dirty:false,lastAt:0,busy:false,meta:null,warned:false};
+const LS_KEY='deus.save.v1';
+const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}};
+function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);}
+function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function rle(u8){const o=[];for(let i=0;i<u8.length;){const v=u8[i];let n=1;while(i+n<u8.length&&u8[i+n]===v&&n<255)n++;o.push(n,v);i+=n;}return new Uint8Array(o);}
+function unrle(u8,len){const o=new Uint8Array(len);let j=0;for(let i=0;i+1<u8.length;i+=2){o.fill(u8[i+1],j,j+u8[i]);j+=u8[i];}return o;}
+const SKIPK=new Set(['node','spin3','anchor','hit','core','disk','tex','maps','planet','wild','userData']);
+function snapshot(){
+  const all=[...G.galaxies,...G.visited.values()];
+  for(const g of all)if(g.wild)g.wsave=g.wild.map((s,i)=>s.planets?{i,planets:s.planets}:null).filter(Boolean);
+  const c=G.cradle,cr=c?{gi:G.galaxies.indexOf(c.g),si:c.g.stars.indexOf(c.s),pi:c.s.planets.indexOf(c.p)}:null;
+  const data={v:1,at:Date.now(),creator:G.creator,seed:G.seed,t:G.t,deepTarget:G.deepTarget,counts:G.counts,genesis:G.genesis,commandments:G.commandments,
+    galaxies:G.galaxies,quasars:G.quasars,visited:[...G.visited.entries()],cradle:cr};
+  return JSON.stringify(plainCopy(data));
+}
+// copy game data into plain objects, leaving out every 3D-scene object (they would drag the whole scene along)
+function plainCopy(v){
+  if(v===null||typeof v!=='object')return typeof v==='function'?undefined:v;
+  if(Array.isArray(v))return v.map(x=>{const r=plainCopy(x);return r===undefined?null:r;});
+  if(v.isObject3D||v.isMaterial||v.isTexture||ArrayBuffer.isView(v))return undefined;
+  const o={};
+  for(const k of Object.keys(v)){
+    if(SKIPK.has(k))continue;const x=v[k];
+    if(k==='hm'){if(v.sculpted&&x)o.hm={__hm:b64(Uint8Array.from(x,y=>Math.round(clamp(y,0,1)*255)))};continue;}
+    if(k==='bio'){if(x)o.bio={__bio:b64(rle(x)),n:x.length};continue;}
+    const r=plainCopy(x);if(r!==undefined)o[k]=r;
+  }
+  return o;
+}
+function saveMeta(str){return {v:1,at:Date.now(),creator:G.creator,size:str.length,worlds:G.living.length,galaxies:G.galaxies.length+G.visited.size};}
+async function writeSaveString(str,meta){
+  const CH=200000,n=Math.max(1,Math.ceil(str.length/CH));
+  if(SAVE.kind==='cloud'){
+    const base=SAVE.db.doc(`data/users/${SAVE.uid}/deus`),old=await base.get(),om=old.exists?old.data():null,slot=om&&om.slot==='a'?'b':'a',ch=base.collection(slot);
+    for(let i=0;i<n;i++)await ch.doc('c'+i).set({d:str.slice(i*CH,(i+1)*CH)});
+    await base.set(Object.assign({},meta,{slot,n}));
+    if(om&&om.slot===slot)for(let i=n;i<(om.n||0);i++)await ch.doc('c'+i).delete();
+  }else if(SAVE.kind==='local'){
+    if(!lsSet(LS_KEY,str))throw {code:'quota_exceeded'};lsSet(LS_KEY+'.meta',JSON.stringify(meta));
+  }else throw {code:'unavailable'};
+}
+async function readSaveMeta(){
+  try{if(SAVE.kind==='cloud'){const m=await SAVE.db.doc(`data/users/${SAVE.uid}/deus`).get();return m.exists?m.data():null;}
+    if(SAVE.kind==='local'){const s=lsGet(LS_KEY+'.meta');return s&&lsGet(LS_KEY)?JSON.parse(s):null;}}catch(e){}
+  return null;
+}
+async function readSaveString(){
+  if(SAVE.kind==='cloud'){const base=SAVE.db.doc(`data/users/${SAVE.uid}/deus`),m=await base.get();if(!m.exists)return null;const meta=m.data(),ch=base.collection(meta.slot||'a');let s='';
+    for(let i=0;i<meta.n;i++){const d=await ch.doc('c'+i).get();if(!d.exists)throw {code:'corrupt'};s+=d.data().d;}return s;}
+  if(SAVE.kind==='local')return lsGet(LS_KEY);
+  return null;
+}
+function setSaveStatus(ok,code){
+  const b=$('#bSave');if(!b)return;
+  if(ok){b.textContent='✓ Saved';clearTimeout(SAVE.t);SAVE.t=setTimeout(()=>{b.textContent='💾';},2200);}
+  else{b.textContent='⚠ 💾';if(!SAVE.warned){SAVE.warned=true;toast(code==='quota_exceeded'?'Your universe is too large to save here. Download a backup file from the 💾 menu.':'Your universe could not be saved just now. Open the 💾 menu to try again or download a backup.',6000);}}
+}
+async function saveNow(){
+  if(G.phase!=='play'||SAVE.busy||SAVE.kind==='none')return false;SAVE.busy=true;
+  try{const str=snapshot(),meta=saveMeta(str);await writeSaveString(str,meta);SAVE.lastAt=Date.now();SAVE.meta=meta;SAVE.dirty=false;SAVE.warned=false;setSaveStatus(true);return true;}
+  catch(e){setSaveStatus(false,e&&e.code);return false;}
+  finally{SAVE.busy=false;}
+}
+function agoText(t){const s=Math.max(1,Math.round((Date.now()-t)/1000));return s<60?`${s} seconds ago`:s<3600?`${Math.round(s/60)} minutes ago`:s<86400?`${Math.round(s/3600)} hours ago`:`${Math.round(s/86400)} days ago`;}
+async function refreshContinue(){
+  const m=await readSaveMeta(),b=$('#bContinue'),inf=$('#saveInfo');if(!b)return;
+  if(m){b.textContent=`Continue ${m.creator}'s universe`;inf.textContent=`Saved ${agoText(m.at)} · ${m.worlds} living world${m.worlds===1?'':'s'}. Starting a new universe replaces this save when it next saves.`;b.classList.remove('hide');inf.classList.remove('hide');}
+  else{b.classList.add('hide');inf.classList.add('hide');}
+}
+(async function initStore(){
+  try{if(window.claude&&typeof window.claude.use==='function'){
+    const [db,user,dl]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('downloads')]);SAVE.dl=dl;
+    if(db&&user){const id=await user.id();if(id){SAVE.db=db;SAVE.uid=id;SAVE.kind='cloud';}}}}catch(e){}
+  if(SAVE.kind==='none'&&lsSet('deus.t','1')){try{localStorage.removeItem('deus.t');}catch(e){}SAVE.kind='local';}
+  SAVE.ready=true;refreshContinue();
+})();
+function fixPlanet(p){
+  if(p.hm&&p.hm.__hm){const u=unb64(p.hm.__hm),f=new Float32Array(u.length);for(let i=0;i<u.length;i++)f[i]=u[i]/255;p.hm=f;p.sculpted=true;}else delete p.hm;
+  if(p.bio&&p.bio.__bio){p.bio=unrle(unb64(p.bio.__bio),p.bio.n);p.bioF=biomeFactor(p);}else delete p.bio;
+  if(p.life){p.life.planet=p;G.living.push(p);}
+}
+function fixGalaxy(g){for(const s of g.stars)(s.planets||[]).forEach(fixPlanet);for(const w of g.wsave||[])(w.planets||[]).forEach(fixPlanet);}
+function restoreSave(d){
+  G.creator=d.creator;G.seed=d.seed>>>0;G.t=d.t||0;G.deepTarget=d.deepTarget===undefined?.4:d.deepTarget;
+  if(d.counts)G.counts=d.counts;G.genesis=d.genesis||[];G.commandments=d.commandments||[];
+  for(const g of d.galaxies||[]){fixGalaxy(g);G.galaxies.push(g);buildGalaxyNode(g);}
+  for(const q of d.quasars||[]){G.quasars.push(q);buildQuasarNode(q);}
+  for(const [id,g] of d.visited||[]){fixGalaxy(g);G.visited.set(id,g);}
+  if(d.cradle){const g=G.galaxies[d.cradle.gi],s=g&&g.stars[d.cradle.si],p=s&&s.planets[d.cradle.pi];if(p){G.cradle={g,s,p};ring(g.node,g.R*1.15);}}
+}
+function openSaveDialog(){
+  const where=SAVE.kind==='cloud'?'In your claude.ai account, private to you.':SAVE.kind==='local'?'In this browser only. Clearing your browser data erases it, so download a backup now and then.':'Saving is not available in this view. Download a backup file to keep your universe.';
+  const canDl=!!SAVE.dl||!(window.claude&&window.claude.use);
+  $('#book').innerHTML=`<h2>Your universe</h2><p style="text-align:center;font-style:italic">${esc(G.creator)}'s creation</p>
+    <h3>Where it's kept</h3><p>${where}</p><p>${SAVE.lastAt?`Last saved ${agoText(SAVE.lastAt)}.`:'Not saved yet in this session.'} It saves itself every two minutes and whenever you leave the page.</p>
+    <div class="row" style="justify-content:flex-start;margin-top:12px">${SAVE.kind!=='none'?'<button id="svNow">💾 Save now</button>':''}${canDl?'<button id="svDl">⬇ Download a backup file</button>':''}</div>
+    <h3>Restore a backup</h3><p>Choose a DEUS backup file. It replaces your saved universe, then the page reloads.</p><input id="svFile" type="file" accept=".json,application/json">
+    <p id="svMsg"></p><button id="bClose">Close</button>`;
+  $('#modal').classList.remove('hide');$('#bClose').onclick=()=>$('#modal').classList.add('hide');
+  const msg=t=>{$('#svMsg').textContent=t;};
+  if($('#svNow'))$('#svNow').onclick=async()=>{msg('Saving…');msg(await saveNow()?'Saved.':'The save did not go through. Try again, or download a backup file.');};
+  if($('#svDl'))$('#svDl').onclick=async()=>{const name=`DEUS-${G.creator.replace(/[^A-Za-z0-9]+/g,'')}-${new Date().toISOString().slice(0,10)}.json`,str=snapshot();
+    if(SAVE.dl){try{await SAVE.dl.save({filename:name,data:str});msg('Backup file saved.');}catch(e){msg(e&&e.code==='declined'?'Download cancelled.':'The download is not available here.');}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'application/json'}));a.download=name;a.click();msg('Backup file downloaded.');}};
+  $('#svFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=async()=>{
+      let d;try{d=JSON.parse(rd.result);}catch(err){return msg('That file is not a DEUS backup.');}
+      if(!d||d.v!==1||!Array.isArray(d.galaxies))return msg('That file is not a DEUS backup.');
+      if(SAVE.kind==='none')return msg('Saving is not available in this view, so the backup cannot be restored here.');
+      try{G.phase='restoring';await writeSaveString(rd.result,{v:1,at:Date.now(),creator:d.creator,size:rd.result.length,worlds:0,galaxies:d.galaxies.length});msg('Backup restored. Reloading…');setTimeout(()=>location.reload(),600);}
+      catch(err){G.phase='play';msg('The backup could not be stored here. It may be too large for this browser.');}};rd.readAsText(f);};
+}
+
+/* ================= M2: scenarios and the guided first creation ================= */
+const SCENARIOS={
+  peaceful:{label:'Peaceful',plan:'humanoid',head:'human',wings:false,tribes:4,traits:{loyalty:70,intelligence:50,spirituality:60,aggression:10,curiosity:50,reproduction:60},
+    intro:'Peaceful: a gentle people who rarely fight. Lead them toward you.'},
+  chaotic:{label:'Chaotic',plan:'beast',head:'lupine',wings:false,tribes:6,traits:{loyalty:15,intelligence:60,spirituality:20,aggression:95,curiosity:80,reproduction:30},
+    intro:'Chaotic: proud, warlike tribes who care little for heaven. Can you bring them to peace, or to you?'},
+  faithful:{label:'Faithful',plan:'winged',head:'avian',wings:true,tribes:4,revealed:true,traits:{loyalty:85,intelligence:40,spirituality:95,aggression:20,curiosity:30,reproduction:30},
+    intro:'Faithful: they already know your name. Keep their faith as they grow wiser.'}};
+function startScenario(key){
+  const S=SCENARIOS[key],c=G.cradle;if(!S||!c)return;
+  const sp=Object.assign(defaultSpecies(),{plan:S.plan,head:S.head,wings:S.wings,traits:{...S.traits},freeWill:true});
+  seedLife(c.p,sp,'Mammals',S.tribes);const L=c.p.life;L.scenario=key;
+  if(S.revealed){L.revealed=true;for(const pe of L.peoples){pe.faith=creatorFaith(L).id;pe.devotion=.8;}log(L,`From the first day, the ${L.species} knew the name of ${G.creator} and sang it.`,true);}
+  for(let i=0;i<25;i++)tick(c.p);
+  setLevel('galaxy',c.g);setLevel('system',c.s);setLevel('planet',c.p);
+  setTimeout(()=>toast(S.intro,7000),1200);
+}
+const TUT=[
+  {t:'Welcome, Creator. This is your universe. Drag to spin it in any direction, and scroll or pinch to zoom.',done:()=>G.tutMoved,next:true},
+  {t:'See the galaxy with the golden ring? Touch it to travel there, then touch it again to go inside.',done:()=>G.view!=='universe'&&G.cradle&&G.gal===G.cradle.g},
+  {t:'Every light here is a star. Touch the star with the golden ring.',done:()=>(G.view==='system'||G.view==='planet')&&G.cradle&&G.star===G.cradle.s},
+  {t:'Now touch the world with the golden ring to descend to it.',done:()=>G.view==='planet'&&G.cradle&&G.planet===G.cradle.p},
+  {t:'Open “Shape this world”, choose Raise land, and drag across the globe to lift a mountain. Try painting a forest too.',done:()=>G.shapeChanged,next:true},
+  {t:'Below it, create your children: choose a body, spend your Soul Points on their traits, then press Breathe Life.',done:()=>G.cradle&&G.cradle.p.life},
+  {t:'Time is moving. Choose 100× to watch whole ages pass. When you are ready, Reveal Yourself, or anoint a prophet.',done:()=>{const L=G.cradle&&G.cradle.p.life;return !!(L&&(L.revealed||L.religions.some(r=>r.prophet)));},next:true},
+  {t:'Everything you do is written in 📜 Scripture, and your universe saves itself. It is yours now. Create without limit.',done:()=>false,next:true,last:true}];
+function tutShow(){
+  const g=$('#guide');if(G.tut===undefined||G.tut<0||G.tut>=TUT.length){g.classList.add('hide');return;}
+  const s=TUT[G.tut];g.classList.remove('hide');$('#gStep').textContent=`Guide · step ${G.tut+1} of ${TUT.length}`;$('#gText').textContent=s.t;
+  $('#gNext').textContent=s.last?'Finish':'Next';$('#gNext').classList.toggle('hide',!s.next);
+}
+function tutCheck(){if(G.tut===undefined||G.tut<0)return;const s=TUT[G.tut];if(s&&s.done()){G.tut++;if(G.tut>=TUT.length)G.tut=-1;else chime(659);tutShow();}}
+
+
+/* ================= M3: belief is the Creator's power ================= */
+// Divine Energy comes from worship: every people who keep faith with the Creator adds to it.
+const ENERGY_MAX=150;
+function worshipShare(L){let t=0,w=0;for(const pe of L.peoples){t+=pe.pop;if(pe.faith&&rel(L,pe.faith).creator)w+=pe.pop*pe.devotion;}return t?w/t:0;}
+const energyGain=L=>.6+4.4*worshipShare(L);
+
+/* ================= M3: prayers ================= */
+const PRAYERS={
+  rain:{ask:(pe,god)=>`The ${pe.name} cry out to ${god}: "Our fields are dust. Send us rain."`,cost:8,
+    grant(L,pe){pe.pop*=1.12;return `Rain fell on the fields of the ${pe.name}, and the harvest was saved.`;},
+    ignore(L,pe){pe.pop*=1-.15*guardianShield(L,pe);return `No rain came. Famine stalked the ${pe.name}.`;}},
+  healing:{ask:(pe,god)=>`A plague spreads among the ${pe.name}. They pray to ${god}: "Heal our children."`,cost:12,
+    grant(L,pe){return `The sickness left the ${pe.name} overnight. Their healers could not explain it.`;},
+    ignore(L,pe){pe.pop*=1-.3*guardianShield(L,pe);return `The plague ran its course among the ${pe.name}. Many graves were dug.`;}},
+  victory:{ask:(pe,god,o)=>`The ${pe.name} march against the ${o?o.name:'their enemies'}. They pray to ${god}: "Give us victory."`,cost:15,
+    grant(L,pe,o){if(o&&L.peoples.includes(o)){o.pop*=.6;pe.pop*=1.05;}return `The ${pe.name} won a great victory${o?` over the ${o.name}`:''}, and sang of the hand that fought beside them.`;},
+    ignore(L,pe,o){pe.pop*=.85;return `The ${pe.name} fought alone and bled for it.`;}},
+  sign:{ask:(pe,god)=>`The doubters of the ${pe.name} demand: "If ${god} is real, show us a sign."`,cost:18,
+    grant(L,pe){return `A light blazed over the ${pe.name} for three nights. The doubters fell silent.`;},
+    ignore(L,pe){return `No sign came. The doubters of the ${pe.name} grew louder.`;}},
+  guidance:{ask:(pe,god)=>`The elders of the ${pe.name} kneel: "${god}, show us what to build."`,cost:10,
+    grant(L,pe){pe.tech+=.45;return `The elders of the ${pe.name} woke from one shared dream and began to build.`;},
+    ignore(L,pe){return `The ${pe.name} waited for an answer, then went on alone.`;}}};
+const PRAYER_LIFE=400;
+function maybePray(L,pe){
+  if(!pe.faith||(L.prayers||[]).length>=5||(pe.prayedAt||-1e9)>L.year-300)return;
+  if(Math.random()>.012*(.4+pe.devotion)*(.4+.6*traitK(L,'spirituality')))return;
+  const r=rel(L,pe.faith),kinds=Object.keys(PRAYERS),kind=pick(kinds),others=L.peoples.filter(x=>x!==pe),o=kind==='victory'&&others.length?pick(others):null;
+  if(kind==='victory'&&!o)return;
+  L.prayers=L.prayers||[];pe.prayedAt=L.year;
+  const pr={id:++L.uid,pe:pe.id,kind,o:o&&o.id,faith:r.id,god:r.deity,toYou:!!r.creator,year:L.year,text:PRAYERS[kind].ask(pe,r.deity,o)};
+  L.prayers.push(pr);log(L,pr.text);
+  if(L===(G.planet&&G.planet.life)){chime(r.creator?784:494);if(G.speed>10&&!G.paused){G.speed=10;G.slowedFor=pr.id;}
+    toast(r.creator?`A prayer rises to you from the ${pe.name}.`:`You overhear the ${pe.name} praying to ${r.deity}.`,4500);}
+}
+function expirePrayers(L){
+  if(!L.prayers)return;
+  for(const pr of L.prayers.slice()){if(L.year-pr.year<PRAYER_LIFE)continue;const pe=L.peoples.find(x=>x.id===pr.pe);L.prayers.splice(L.prayers.indexOf(pr),1);
+    if(!pe)continue;const o=L.peoples.find(x=>x.id===pr.o);log(L,PRAYERS[pr.kind].ignore(L,pe,o));
+    if(pr.toYou){pe.devotion=clamp(pe.devotion-(pe.trait==='proud'?.2:.12),0,1);log(L,`"${G.creator} does not hear us," said the ${pe.name}.`);}}
+}
+function answerPrayer(id,grant){
+  const p=G.planet,L=p&&p.life;if(!L||!L.prayers)return;const pr=L.prayers.find(x=>x.id===id);if(!pr)return;
+  const pe=L.peoples.find(x=>x.id===pr.pe),o=L.peoples.find(x=>x.id===pr.o),def=PRAYERS[pr.kind];
+  if(!pe){L.prayers.splice(L.prayers.indexOf(pr),1);return updateSim(true);}
+  if(grant){
+    if(L.power<def.cost)return toast('Not enough Divine Energy to answer this prayer. Worship will gather more.');
+    L.power-=def.cost;L.prayers.splice(L.prayers.indexOf(pr),1);log(L,def.grant(L,pe,o),true);
+    const r=pe.faith&&rel(L,pe.faith);
+    if(pr.toYou){pe.devotion=clamp(pe.devotion+(pr.kind==='sign'?.3:.18),0,1);if(pr.kind==='sign')pe.secular=false;}
+    else if(r){pe.devotion=clamp(pe.devotion+.2,0,1);log(L,`The ${pe.name} gave thanks to ${r.deity}, never knowing it was ${G.creator} who answered.`);}
+    const mo=G.markObj&&G.markObj[pe.id];if(mo)boom(wpos(mo.grp),{scale:2,power:.6,pal:pr.kind==='victory'?'red':'gold',chime:pr.toYou?659:523});
+  }else{
+    L.prayers.splice(L.prayers.indexOf(pr),1);
+    if(pr.toYou){if(pe.trait==='pious'){pe.devotion=clamp(pe.devotion+.06,0,1);log(L,`${G.creator} answered the ${pe.name}: "Not this." They bowed their heads and kept faith.`,true);}
+      else{pe.devotion=clamp(pe.devotion-.07,0,1);log(L,`${G.creator} refused the prayer of the ${pe.name}. Some kept faith; some began to doubt.`);}}
+    log(L,def.ignore(L,pe,o));
+  }
+  if(G.slowedFor===id)G.slowedFor=null;SAVE.dirty=true;updateSim(true);
+}
+
+/* ================= M3: prophets who carry your words ================= */
+const SAMPLE={fn:null,state:'unknown'};
+(async()=>{try{if(window.claude&&typeof claude.use==='function'){SAMPLE.fn=await claude.use('sample');SAMPLE.state=SAMPLE.fn?'ready':'none';}else SAMPLE.state='none';}catch(e){SAMPLE.state='none';}})();
+function prophetsOf(L){return L.religions.filter(r=>r.prophet&&r.creator).map(r=>({r,pe:L.peoples.find(x=>x.faith===r.id)})).filter(x=>x.pe);}
+function fidelityFor(L,pe){const k=(traitK(L,'intelligence')+traitK(L,'spirituality'))/2,x=Math.random()*(.7+k*.5);return x>.75?'faithful':x>.4?'loose':'twisted';}
+const TWIST=[[/\blove\b/gi,'obey'],[/\bpeace\b/gi,'purity'],[/\bshare\b/gi,'tithe'],[/\bforgive\b/gi,'remember'],[/\beveryone\b|\ball\b/gi,'the chosen'],[/\bkind\b/gi,'zealous'],[/\bstrangers?\b/gi,'unbelievers']];
+function localSermon(prophet,people,msg,fid){
+  const m=msg.trim().replace(/[.!?]+$/,'');
+  if(fid==='faithful')return `And ${prophet} stood before the ${people} and said: "Thus says ${G.creator}: ${m}. These are not my words but the words of the one who made us."`;
+  if(fid==='loose')return `And ${prophet} told the ${people}: "${G.creator} came to me in a dream and spoke of this: ${m}. And I understood it to mean that we must also fast and build a great temple."`;
+  let t=m;for(const [a,b] of TWIST)t=t.replace(a,b);if(t===m)t=`${m}, and all who refuse shall be cast out`;
+  return `And ${prophet} cried out to the ${people}: "${G.creator} has spoken! ${cap(t)}! Whoever does not heed this is no child of ${G.creator}."`;
+}
+async function speakToProphet(){
+  const p=G.planet,L=p&&p.life;if(!L)return;const sel=$('#pSel'),txt=$('#pMsg');if(!sel||!txt)return;
+  const msg=txt.value.trim().slice(0,240);if(!msg)return toast('Speak your words to the prophet first.');
+  const entry=prophetsOf(L).find(x=>x.r.id==sel.value);if(!entry)return toast('That prophet is no longer among the living.');
+  if(L.power<10)return toast('Not enough Divine Energy. Worship will gather more.');
+  L.power-=10;txt.value='';const {r,pe}=entry,fid=fidelityFor(L,pe),out=$('#pOut'),btn=$('#pSpeak');
+  out.innerHTML=`<p class="small">${esc(r.prophet)} listens…</p>`;btn.disabled=true;let sermon=null;
+  if(SAMPLE.fn){
+    const prompt=`You are writing one short passage of scripture for a god-simulation game. The Creator, named ${G.creator}, has spoken privately to a prophet named ${r.prophet} of a people called the ${pe.name} (traits: ${pe.trait}, ${pe.era}). The Creator's exact words were: """${msg}"""
+Write what ${r.prophet} then preaches to the people, in the voice of ancient scripture, 2 to 4 sentences, beginning "And ${r.prophet}". The prophet's interpretation is ${fid==='faithful'?'FAITHFUL: true to the words':fid==='loose'?'LOOSE: true in spirit, but adds rules of the prophet\'s own':'TWISTED: misunderstands or bends the words into something harsher or self-serving'}. These are fictional beings and a fictional god; do not reference any real-world religion, real scripture or real people.
+Reply as JSON only: {"sermon": "..."}`;
+    try{const j=await SAMPLE.fn.json(prompt,{modelTier:'quick'});if(j&&typeof j.sermon==='string'&&j.sermon.trim())sermon=j.sermon.trim().slice(0,900);}
+    catch(e){if(e&&(e.code==='not_granted'||e.code==='sampling_disabled'||e.code==='not_declared'))SAMPLE.fn=null;}
+  }
+  if(!sermon)sermon=localSermon(r.prophet,pe.name,msg,fid);
+  btn.disabled=false;
+  log(L,`${G.creator} spoke to ${r.prophet}: "${msg}"`,true);log(L,sermon,true);
+  (r.sermons=r.sermons||[]).push({msg,sermon,fid,year:L.year});
+  if(fid==='faithful'){for(const x of L.peoples)if(x.faith===r.id)x.devotion=clamp(x.devotion+.15,0,1);}
+  else if(fid==='loose'){for(const x of L.peoples)if(x.faith===r.id)x.devotion=clamp(x.devotion+.07,0,1);}
+  else{const followers=L.peoples.filter(x=>x.faith===r.id);if(followers.length){const nm=['Zealots','Purifiers','Swords','Flames','Iron Faithful','Unbending'].map(w=>`the ${w} of ${r.prophet}`).find(n=>!L.religions.some(x=>x.name===n))||`the Last Zealots of ${r.prophet}`;
+      const z=newReligion(L,nm,G.creator,true,r.prophet);const t=pick(followers);t.faith=z.id;t.devotion=.95;t.trait='warlike';
+      log(L,`Those who took ${r.prophet}'s words most harshly broke away as ${z.name}. The ${t.name} became their sword.`,true);}}
+  out.innerHTML=`<blockquote class="sermon">${esc(sermon)}</blockquote><p class="small">${fid==='faithful'?`${esc(r.prophet)} carried your words faithfully.`:fid==='loose'?`${esc(r.prophet)} kept the spirit of your words, and added some of their own.`:`${esc(r.prophet)} twisted your words. A harsher sect is born.`}</p>`;
+  SAVE.dirty=true;G.relSig='';updateSim(true);
+}
+
+/* ================= M3: angels ================= */
+const ANGELS={messenger:{label:'Messenger',icon:'📯',d:'Spreads your faith and strengthens devotion',col:0xbfe0ff},
+  warrior:{label:'Warrior',icon:'⚔',d:'Fights beside them in war',col:0xff9a6a},
+  guardian:{label:'Guardian',icon:'🛡',d:'Shields them from plague, famine and fading',col:0xd9fff0},
+  inspirer:{label:'Inspirer',icon:'💡',d:'Whispers invention to their thinkers',col:0xfff0a8}};
+const ANGEL_COST=30;
+const angelOf=(L,pe,type)=>(L.angels||[]).find(a=>a.pe===pe.id&&a.type===type&&!a.fallen);
+function createAngel(){
+  const p=G.planet,L=p&&p.life;if(!L)return;const type=$('#anType').value,pe=L.peoples.find(x=>x.id==$('#anPe').value);
+  if(!pe)return toast('Choose a people for the angel to serve.');
+  if((L.angels||[]).filter(a=>!a.fallen).length>=8)return toast('Eight angels already serve on this world.');
+  if(L.power<ANGEL_COST)return toast('Not enough Divine Energy to create an angel.');
+  L.power-=ANGEL_COST;L.angels=L.angels||[];
+  let nm,tries=0;do{nm=cap(pick(['Ael','Sar','Ith','Ura','Mira','Zor','Cael','Ophi','Lum','Rae','Hesh','Tam'])+pick(['iel','ael','ion','ara','eth','uel']));}while((L.angels||[]).some(x=>x.name===nm)&&++tries<40);
+  const a={id:++L.uid,type,pe:pe.id,name:nm,born:L.year};
+  L.angels.push(a);log(L,`${G.creator} made an angel of light, ${a.name}, a ${ANGELS[type].label}, and sent ${a.name} to watch over the ${pe.name}.`,true);
+  updateAngels(true);const o=G.angelObj&&G.angelObj[a.id];if(o)boom(wpos(o),{scale:1.6,power:.6,pal:'white',chime:880});
+  SAVE.dirty=true;updateSim(true);
+}
+function recallAngel(id){const L=G.planet&&G.planet.life;if(!L)return;const a=(L.angels||[]).find(x=>x.id===id);if(!a)return;
+  if(a.fallen){if(L.power<40)return toast('Casting down a fallen angel takes 40 Divine Energy.');L.power-=40;log(L,`${G.creator} cast ${a.name} down from the sky, and the fallen one was seen no more.`,true);const o=G.angelObj&&G.angelObj[a.id];if(o)boom(wpos(o),{scale:2.4,power:1.2,pal:'red'});}
+  else log(L,`${G.creator} called ${a.name} home.`);
+  L.angels.splice(L.angels.indexOf(a),1);updateAngels(true);SAVE.dirty=true;updateSim(true);}
+function angelTick(L){
+  for(const a of (L.angels||[]).slice()){
+    const pe=L.peoples.find(x=>x.id===a.pe);
+    if(!pe){const o=L.peoples[0];if(o){a.pe=o.id;log(L,`The people ${a.name} served are gone. ${a.name} went to watch over the ${o.name}.`);}else L.angels.splice(L.angels.indexOf(a),1);continue;}
+    if(a.fallen){pe.devotion=clamp(pe.devotion-.006,0,1);if(Math.random()<.02&&pe.faith&&rel(L,pe.faith).creator){pe.faith=null;pe.secular=true;pe.rebel=true;log(L,`The fallen ${a.name} whispered to the ${pe.name}: "Your maker has abandoned you." They believed it.`,true);}continue;}
+    if(a.type==='messenger'){pe.devotion=clamp(pe.devotion+.004,0,1);if(!pe.faith&&Math.random()<.05){pe.faith=creatorFaith(L).id;pe.devotion=.5;pe.secular=false;log(L,`${a.name} the Messenger appeared to the ${pe.name}, and they took up ${creatorFaith(L).name}.`);}}
+    if(a.type==='inspirer')pe.tech+=.006;
+    if(a.type==='guardian'&&pe.pop<200)pe.pop*=1.03;
+    // an angel serving a people that has turned from the Creator may fall
+    const faithless=!pe.faith||!rel(L,pe.faith).creator;
+    if(L.freeWill!==false&&faithless&&Math.random()<.0025){a.fallen=true;log(L,`${a.name} watched the ${pe.name} turn from ${G.creator}, and chose to fall with them. A fallen angel walks among the ${pe.name}.`,true);
+      if(L===(G.planet&&G.planet.life))toast(`The angel ${a.name} has fallen.`,5000);}
+  }
+}
+function updateAngels(force){
+  const p=G.planet,L=p&&p.life;if(!L||!G.pMesh)return;
+  if(!G.angelGrp||G.angelGrp.parent!==G.pMesh){G.angelGrp=new THREE.Group();G.pMesh.add(G.angelGrp);force=true;}
+  const ids=(L.angels||[]).map(a=>a.id+(a.fallen?'f':'')+':'+a.pe).join();
+  if(force||ids!==G.angelIds){clearGroup(G.angelGrp);G.angelObj={};G.angelIds=ids;
+    for(const a of L.angels||[]){const g=new THREE.Group(),col=a.fallen?0xff4a3a:ANGELS[a.type].col;g.add(glowSprite(col,.9,.95));g.add(glowSprite(col,2.4,.6,SPIKE));
+      for(const s of [1,-1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(.7,.32),new THREE.MeshBasicMaterial({color:a.fallen?0x551410:0xffffff,transparent:true,opacity:.75,side:THREE.DoubleSide,blending:a.fallen?THREE.NormalBlending:THREE.AdditiveBlending,depthWrite:false}));w.position.x=s*.4;w.userData.s=s;g.add(w);}
+      g.userData.a=a;G.angelGrp.add(g);G.angelObj[a.id]=g;}}
+  const t=G.t;
+  for(const g of G.angelGrp.children){const a=g.userData.a,pe=L.peoples.find(x=>x.id===a.pe);if(!pe)continue;
+    const ph=a.id*1.7+t*.6,lat=pe.lat+Math.sin(ph)*.06,lon=pe.lon+Math.cos(ph)*.06/Math.max(.2,Math.cos(pe.lat)),h=PLANET_R+1.4+Math.sin(t*1.3+a.id)*.15;
+    g.position.set(Math.cos(lat)*Math.cos(lon)*h,Math.sin(lat)*h,Math.cos(lat)*Math.sin(lon)*h);g.lookAt(0,0,0);
+    for(const w of g.children)if(w.userData.s)w.rotation.y=w.userData.s*(.4+.5*Math.sin(t*5+a.id));}
+}
+function angelWarBonus(L,pe){return angelOf(L,pe,'warrior')?1.8:1;}
+function guardianShield(L,pe){return angelOf(L,pe,'guardian')?.5:1;}
+
+/* ================= M3: the panel section ================= */
+function prophetOptions(L){return prophetsOf(L).map(x=>`<option value="${x.r.id}">${esc(x.r.prophet)} · ${esc(cap(x.r.name))} (the ${esc(x.pe.name)})</option>`).join('');}
+function relationshipHTML(L){
+  const pr=(L.prayers||[]),pro=prophetsOf(L),ang=L.angels||[];
+  return `<h3>Prayers <span class="m" id="prayN">(${pr.length})</span></h3><div id="prayList"></div>
+  <h3>Speak to a prophet</h3>
+  ${pro.length?`<label for="pSel">Prophet</label><select id="pSel">${prophetOptions(L)}</select>
+    <label for="pMsg">Your words (the prophet will preach them in their own way)</label><textarea id="pMsg" rows="2" maxlength="240" placeholder="Love one another, and share your bread with strangers."></textarea>
+    <div class="row" style="margin-top:6px"><button id="pSpeak">🗣 Speak · 10</button></div><div id="pOut"></div>`
+  :`<p class="small">Anoint a prophet above, then speak to them here.</p>`}
+  <h3>Angels <span class="m" id="angN">(${ang.length})</span></h3>
+  <div class="grid"><div><label for="anType">Kind</label><select id="anType">${Object.entries(ANGELS).map(([k,a])=>`<option value="${k}">${a.icon} ${a.label}</option>`).join('')}</select></div>
+  <div><label for="anPe">To watch over</label><select id="anPe">${L.peoples.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div></div>
+  <p class="small" id="anDesc">${ANGELS.messenger.d}.</p>
+  <div class="row"><button id="anMake">✦ Create angel · ${ANGEL_COST}</button></div><div id="angelList"></div>`;
+}
+function updateRelationship(L){
+  if($('#prayN'))$('#prayN').textContent=`(${(L.prayers||[]).length})`;if($('#angN'))$('#angN').textContent=`(${(L.angels||[]).length})`;
+  const ps=$('#pSel');if(ps){const v=ps.value,h=prophetOptions(L);if(ps.innerHTML!==h){ps.innerHTML=h;if([...ps.options].some(o=>o.value==v))ps.value=v;}}
+  const pl=$('#prayList');if(pl){const pr=L.prayers||[];
+    pl.innerHTML=pr.length?pr.map(x=>{const def=PRAYERS[x.kind],left=Math.max(0,PRAYER_LIFE-(L.year-x.year));
+      return `<div class="prayer${x.toYou?'':' false'}"><p>${esc(x.text)}</p><p class="small">${x.toYou?'To you':`To ${esc(x.god)}, a god they made up. You may answer in secret.`} · fades in ${left} years</p>
+      <div class="row"><button data-grant="${x.id}"${L.power<def.cost?' disabled':''}>🙌 Grant · ${def.cost}</button><button data-refuse="${x.id}">✋ Refuse</button></div></div>`;}).join('')
+      :`<p class="small">No prayers now. ${L.peoples.some(x=>x.faith)?'They will come.':'A people with no faith has no one to pray to.'}</p>`;}
+  const al=$('#angelList');if(al)al.innerHTML=(L.angels||[]).map(a=>{const pe=L.peoples.find(x=>x.id===a.pe);
+    return `<div class="pe"><b>${a.fallen?'🔥':ANGELS[a.type].icon} ${esc(a.name)}</b> <span class="m">· ${a.fallen?'FALLEN':ANGELS[a.type].label} · over the ${esc(pe?pe.name:'lost')}</span> <button data-angel="${a.id}" style="float:right;padding:3px 8px">${a.fallen?'Cast down · 40':'Recall'}</button></div>`;}).join('');
+}
+
+/* ================= navigation ================= */
+function saveCam(){G.camMem[G.view]={p:camera.position.clone(),t:controls.target.clone(),up:camera.up.clone(),ref:G.view==='universe'?null:G.view==='galaxy'?G.gal:G.view==='system'?G.star:G.planet};}
+const NEAR={universe:1,galaxy:.3,system:.05,planet:.05};
+function setLevel(v,obj){
+  if(v!=='universe')demoteAll();
+  if(v!=='planet'){SCULPT.mode='off';SCULPT.painting=false;controls.noRotate=false;}
+  G.view=v;G.tool='enter';showGrid(false);G.hoverInfo=null;camera.near=NEAR[v];
+  if(v==='universe'){G.gal=G.star=G.planet=null;}
+  if(v==='galaxy'){G.gal=obj;G.star=G.planet=null;}
+  if(v==='system'){G.star=obj;G.planet=null;}
+  if(v==='planet'){G.planet=obj;}
+  for(const k in LV)LV[k].visible=k===v;
+  if(v==='universe')buildUniverseLevel();if(v==='galaxy')buildGalaxyLevel(obj);if(v==='system')buildSystemLevel(obj);if(v==='planet')buildPlanetLevel(obj);
+  const P=POSE[v];controls.minDistance=P.min;controls.maxDistance=P.max;
+  applyViewOffset();
+  const mem=G.camMem[v],useMem=!!mem&&mem.ref===(obj||null);let end,tgt;
+  if(useMem){end=mem.p.clone();tgt=mem.t.clone();camera.up.copy(mem.up);}
+  else{camera.up.set(0,1,0);tgt=new V3();end=new V3().fromArray(P.p).multiplyScalar(H>W?clamp(H/W*.8,1,1.9):1);}
+  controls.target.copy(tgt);
+  G.fly={p0:tgt.clone().add(end.clone().sub(tgt).multiplyScalar(1.7)),p1:end,t0:tgt.clone(),t1:tgt.clone(),t:0,dur:1.1,cb:null,arrive:true};
+  controls.enabled=false;G.autoRot=v==='universe'&&!useMem&&!G.moved;
+  $('#fade').style.opacity=0;G.hoverRef=null;GHOST.g.visible=GHOST.orbit.visible=false;
+  renderTop();renderTools();renderPanel();
+}
+function flyTo(target,near,cb,dur){
+  if(G.fly&&!G.fly.arrive)return;
+  const dir=camera.position.clone().sub(target).normalize();
+  G.fly={p0:camera.position.clone(),p1:target.clone().addScaledVector(dir,near),t0:controls.target.clone(),t1:target.clone(),t:0,dur:dur||.85,cb};
+  controls.enabled=false;G.autoRot=false;
+}
+function updateFly(dt){
+  const f=G.fly;if(!f)return;
+  f.t=Math.min(1,f.t+dt/f.dur);const e=f.arrive?1-Math.pow(1-f.t,3):f.t*f.t*(3-2*f.t);
+  camera.position.lerpVectors(f.p0,f.p1,e);controls.target.lerpVectors(f.t0,f.t1,e);camera.lookAt(controls.target);
+  if(f.cb&&f.t>.6)$('#fade').style.opacity=1;
+  if(f.t>=1){G.fly=null;controls.enabled=true;if(f.cb)f.cb();}
+}
+function back(){if(G.view==='planet')setLevel('system',G.star);else if(G.view==='system')setLevel('galaxy',G.gal);else if(G.view==='galaxy')setLevel('universe');}
+
+/* ================= input ================= */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new V3(0,1,0),0);
+function setRay(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);}
+const pickAt=()=>ray.intersectObjects(picks,false)[0]||null;
+const planeAt=()=>{const v=new V3();if(G.view==='universe'){const n=new V3();camera.getWorldDirection(n);plane.setFromNormalAndCoplanarPoint(n,controls.target);}else plane.set(new V3(0,1,0),0);return ray.ray.intersectPlane(plane,v)?v:null;};
+function aim(e,force){
+  setRay(e);const creating=G.tool!=='enter'&&G.view!=='planet',screen=!creating&&(G.view==='universe'||G.view==='galaxy');
+  const h=creating||screen?null:pickAt();
+  if(screen){const now=performance.now();if(force||now-COS.hoverT>70){COS.hoverT=now;
+      if(G.view==='universe'){const c=pickCosmos(e.clientX,e.clientY,14);G.hoverPick=c;G.hoverRef=c?c.ref:null;
+        G.hoverInfo=c&&c.kind==='imp'?{pos:c.pos,text:`${c.ref.name} · ${fmtLy(camera.position.distanceTo(c.pos))} away`}:c&&c.kind==='quasar'&&!c.ref.node?{pos:c.pos,text:`Quasar ${c.ref.name}`}:null;}
+      else{const c=pickStar(e.clientX,e.clientY);G.hoverPick=c;G.hoverRef=c?c.s:null;G.hoverInfo=c&&c.s.wild?{pos:c.pos,text:`${c.s.name} · ${STAR[c.s.cls].d}`}:null;}}
+    CUR.classList.toggle('hot',!!G.hoverPick);}
+  else{G.hoverRef=h?h.object.userData.ref||null:null;G.hoverInfo=null;CUR.classList.toggle('hot',!!(h&&h.object.userData.kind&&h.object.userData.kind!=='surface'));}
+  CUR.classList.toggle('create',creating);
+  const p=creating&&planeAt(),uni=G.view==='universe';
+  GHOST.ring.rotation.x=uni?0:-Math.PI/2;if(uni)GHOST.g.quaternion.copy(camera.quaternion);else GHOST.g.quaternion.identity();
+  if(p&&(uni||p.length()<PLANE_R[G.view]*1.3)){GHOST.g.visible=true;GHOST.g.position.copy(p);GHOST.g.scale.setScalar(GHOST_SIZE[G.view]);
+    if(G.view==='system'){const r=Math.hypot(p.x,p.z);GHOST.orbit.visible=true;GHOST.orbit.scale.setScalar(Math.max(.01,r));}else GHOST.orbit.visible=false;}
+  else{GHOST.g.visible=false;GHOST.orbit.visible=false;}
+  return h;
+}
+const cnv=renderer.domElement;let down=null;
+cnv.addEventListener('pointermove',e=>{if(G.phase!=='play')return;if(SCULPT.painting){const n=performance.now();if(n-SCULPT.last>35){SCULPT.last=n;sculptAt(e);}}if(e.pointerType==='mouse')cursorAt(e.clientX,e.clientY,true);aim(e);});
+cnv.addEventListener('pointerleave',()=>{cursorAt(0,0,false);G.hoverRef=null;G.hoverInfo=null;GHOST.g.visible=GHOST.orbit.visible=false;});
+cnv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()};if(G.phase==='play'&&G.view==='planet'&&SCULPT.mode!=='off'&&e.button===0){SCULPT.painting=true;sculptAt(e);}if(G.phase==='play'){audio();aim(e);}});
+addEventListener('pointerup',()=>{SCULPT.painting=false;});
+cnv.addEventListener('pointerup',e=>{const d=down;down=null;if(G.view==='planet'&&SCULPT.mode!=='off')return;if(!d||G.phase!=='play'||G.fly)return;
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7&&performance.now()-d.t<600){
+    cursorAt(e.clientX,e.clientY,true);cursorClick();if(e.pointerType!=='mouse'){clearTimeout(curT);curT=setTimeout(()=>cursorAt(0,0,false),700);}
+    // let the camera controls see the button release before a flight takes them over
+    setTimeout(()=>onClick(e),0);}});
+function onClick(e){
+  SAVE.dirty=true;
+  const h=aim(e,true),ud=h&&h.object.userData,tool=G.tool,v=G.view;
+  if(v==='universe'){
+    if(tool==='galaxy'||tool==='quasar'){const p=planeAt();if(!p)return toast('Point into the dark where you want to create.');
+      if(tool==='galaxy'){const g=makeGalaxy([p.x,p.y,p.z],opt());grow(g.node,2.2);boom(new V3().fromArray(g.pos),{scale:g.R*1.1,power:1.6,pal:'cosmic',flat:true});toast(`Light gathers. The galaxy ${g.name} is born.`);}
+      else{const q=makeQuasar([p.x,p.y,p.z]);grow(q.node,1.4);boom(p,{scale:28,power:1.3,pal:'blue'});toast(`The quasar ${q.name} ignites.`);}
+      return;}
+    const c=G.hoverPick;if(!c)return;
+    if(c.kind==='quasar')return toast(`${c.ref.name}: a quasar. A black hole devouring light, shining brighter than a thousand galaxies.`);
+    const g=c.kind==='imp'?galaxyFromImp(c.ref):c.ref,d=camera.position.distanceTo(c.pos);
+    if(d>c.R*7){chime(330);travelTo(c.pos,c.R*3.2,`Traveling ${fmtLy(d)} to the galaxy ${g.name}. Touch it again to enter.`);}
+    else{chime(392);saveCam();flyTo(c.pos,c.R*1.6,()=>setLevel('galaxy',g));}
+  }else if(v==='galaxy'){
+    if(tool==='star'){const p=planeAt();if(!p)return toast('Point at the plane of the galaxy.');
+      const l=G.detailSpin.worldToLocal(p.clone()).divideScalar(GAL_R);if(Math.hypot(l.x,l.z)>1.05)return toast('Stars must be kindled within the galaxy.');
+      const s=makeStar(G.gal,l.x,gauss()*.012,l.z,opt()),node=G.detailSpin.children[G.detailSpin.children.length-1];grow(node,1.2);
+      boom(p,{scale:STAR[s.cls].s*1.6,power:.9,pal:['O','B','A'].includes(s.cls)?'blue':s.cls==='M'?'red':'gold'});toast(`${s.name} is kindled, ${an(STAR[s.cls].d)}.`);return;}
+    const c=G.hoverPick;if(c){genPlanets(c.s);chime(440);saveCam();flyTo(c.pos,12,()=>setLevel('system',c.s));}
+  }else if(v==='system'){
+    if(tool==='planet'){const p=planeAt();if(!p)return toast('Point at the plane of the orbits.');const r=Math.hypot(p.x,p.z)/SYS_R;
+      if(r<.12)return toast('Too close. It would be swallowed by the star.');if(r>1.15)return toast('Too far. The star cannot hold it.');
+      const pl=makePlanet(G.star,r,Math.atan2(p.z,p.x),opt()),m=G.sysPlanets[G.sysPlanets.length-1].m;grow(m,1.3);boom(p,{scale:pl.size*.7,power:.7,pal:pl.type==='volcanic'?'red':pl.type==='ice'?'blue':'gold'});toast(`${pl.name} takes its place in orbit.`);return;}
+    if(ud&&ud.kind==='planet'){const pl=ud.ref,wp=wpos(h.object);chime(494);saveCam();flyTo(wp,pl.size*1.1,()=>setLevel('planet',pl));}
+  }else if(v==='planet'){
+    if(ud&&ud.kind==='people'&&$('#aTarget')){$('#aTarget').value=ud.ref.id;boom(wpos(h.object),{scale:1.2,power:.3,pal:'gold',chime:660});toast(`You turn your gaze upon the ${ud.ref.name}.`);}
+  }
+}
+const KEYMAP={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyQ:'u',KeyE:'d'},held=new Set();
+addEventListener('keydown',e=>{const k=KEYMAP[e.code];if(e.key==='Shift')held.add('boost');if(!k||G.phase!=='play'||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;e.preventDefault();held.add(k);G.autoRot=false;G.moved=true;});
+addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)held.delete(k);if(e.key==='Shift')held.delete('boost');});
+addEventListener('blur',()=>held.clear());
+const _fw=new V3(),_rt2=new V3();
+function updateMove(dt){
+  if(G.fly||G.phase!=='play')return;const f=(held.has('f')?1:0)-(held.has('b')?1:0)+G.thrust,s=(held.has('r')?1:0)-(held.has('l')?1:0),u=(held.has('u')?1:0)-(held.has('d')?1:0);
+  if(!f&&!s&&!u){G.holdT=0;return;}G.holdT=(G.holdT||0)+dt;
+  const warp=G.view==='universe'?1+Math.pow(Math.min(G.holdT,4),2)*1.6:1,d=camera.position.distanceTo(controls.target),sp=Math.max(d*.9,G.view==='universe'?150:2)*(held.has('boost')?4:1)*warp*dt;
+  camera.getWorldDirection(_fw);_rt2.crossVectors(_fw,camera.up).normalize();
+  const mv=_fw.multiplyScalar(f*sp).addScaledVector(_rt2,s*sp).addScaledVector(camera.up.clone().normalize(),u*sp);camera.position.add(mv);controls.target.add(mv);
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').classList.contains('hide'))$('#modal').classList.add('hide');else if(G.phase==='play'&&document.activeElement.tagName!=='INPUT')back();}});
+
+function retexture(p){if(p.tex){p.tex.dispose();p.tex=null;}const t=planetTexture(p);if(G.pMesh&&G.planet===p){G.pMesh.material.map=t;G.pMesh.material.needsUpdate=true;}}
+/* ================= life & simulation ================= */
+function newPeople(L){return {id:++L.uid,name:word(2,2)+(pick(['i','ans','ites','ar','ese'])),pop:rnd(80,300),tech:0,faith:null,devotion:0,
+  ...(([la,lo])=>({lat:la,lon:lo}))(landSpot(L.planet)),trait:pick(TRAITS),era:ERAS[0],stellar:false};}
+function newReligion(L,name,deity,creator,prophet){const r={id:++L.uid,name,deity,creator,prophet,hue:ri(0,360)};L.religions.push(r);return r;}
+const rel=(L,id)=>L.religions.find(r=>r.id===id);
+function creatorFaith(L){if(!L.creatorFaith){const r=newReligion(L,ism(G.creator),G.creator,true,null);r.hue=45;L.creatorFaith=r.id;}return rel(L,L.creatorFaith);}
+function log(L,txt,sacred){L.chron.unshift({y:L.year,txt});if(L.chron.length>600){L.chron.pop();L.chronLost=true;}if(sacred)L.sacred.push(txt);}
+function seedLife(p,spec,fauna,tribes){
+  const species=spec.name;
+  const L=p.life={species,spec:{name:spec.name,plan:spec.plan,head:spec.head,wings:spec.wings,hue:spec.hue},traits:{...spec.traits},freeWill:spec.freeWill!==false,fauna,veg:p.veg,hab:PT[p.type].hab*worldFactor(p),year:0,uid:0,peoples:[],religions:[],chron:[],sacred:[],revealed:false,power:60,creatorFaith:null};
+  L.planet=p;heightmap(p);
+  for(let i=0;i<tribes;i++)L.peoples.push(newPeople(L));
+  log(L,`${G.creator} breathed upon ${p.name}. ${p.veg} spread over the land, ${fauna.toLowerCase()} filled it, and the first of the ${species} opened their eyes.`,true);
+  log(L,L.freeWill?`And ${G.creator} gave the ${species} free will, to love their maker or to forget.`:`The ${species} were given no will but ${G.creator}'s.`,true);
+  G.genesis.push(`And ${G.creator} breathed upon ${p.name}, and it lived. And ${G.creator} made the ${species} in the image of a dream.`);
+  G.living.push(p);
+}
+function tick(p){
+  const L=p.life;L.year+=10;L.power=Math.min(ENERGY_MAX,L.power+energyGain(L));
+  for(const pe of L.peoples.slice()){
+    if(!L.peoples.includes(pe))continue;
+    const capN=900*Math.pow(1+pe.tech,2.2)*L.hab;
+    pe.pop=Math.max(12,pe.pop*(1+.05*L.hab*(.4+.6*traitK(L,'reproduction'))*(1-pe.pop/capN)+rnd(-.01,.01)));
+    if(pe.pop<16&&L.peoples.length>1&&Math.random()<.3*guardianShield(L,pe)){L.peoples.splice(L.peoples.indexOf(pe),1);log(L,`The ${pe.name} faded from the world. Only their ruins remain.`);continue;}
+    if(!(pe.goldenUntil>L.year)&&Math.random()<.003*(pe.devotion+.6)*(pe.trait==='peaceful'?2:1)){pe.goldenUntil=L.year+ri(60,200);pe.tech+=.3;pe.pop*=1.15;log(L,`A golden age dawned among the ${pe.name}: ${pick(GOLDEN)}.`);}
+    pe.tech+=.013*(pe.trait==='curious'?1.6:1)*(.35+.65*traitK(L,'intelligence'))*(L.freeWill===false?.6:1)*(1+Math.log10(pe.pop)/5)*rnd(.4,1.6);
+    const era=ERAS[Math.min(9,Math.floor(pe.tech))];
+    if(era!==pe.era){pe.era=era;log(L,`The ${pe.name} discovered ${DISC[Math.min(9,Math.floor(pe.tech))]} and entered the ${era}.`);}
+    if(pe.tech>=9&&!pe.stellar){pe.stellar=true;log(L,`The ${pe.name} have built ${DISC[9]}. One day they may come looking for their maker.`,true);}
+    if(!pe.faith){
+      if(!pe.secular&&Math.random()<.035*(.3+.7*traitK(L,'spirituality'))){
+        if(L.revealed&&Math.random()<.5){pe.faith=creatorFaith(L).id;pe.devotion=.5;log(L,`The ${pe.name} remembered the one who appeared in the sky, and took up ${creatorFaith(L).name}.`);}
+        else{const god=word(2,2),r=newReligion(L,pick([`the Way of ${god}`,`${ism(god)}`,`the Cult of ${god}`,`the Children of ${god}`]),god,false,null);
+          pe.faith=r.id;pe.devotion=.6;log(L,`The ${pe.name} looked to the sky and named a god of their own: ${god}. Thus began ${r.name}.`);}
+      }
+    }else{
+      const r=rel(L,pe.faith);
+      const decay=pe.tech>4?.0035*(pe.tech-4):.0008;
+      pe.devotion=clamp(pe.devotion-decay*(1.5-.5*traitK(L,'spirituality'))+(pe.trait==='pious'?.002:0),0,1);
+      if(pe.devotion<.05&&L.freeWill!==false){log(L,`The ${pe.name} turned away from ${r.name}, trusting reason over heaven.`);pe.faith=null;pe.secular=true;}
+      else if(Math.random()<.04*pe.devotion){const o=pick(L.peoples);
+        if(o!==pe&&o.faith!==pe.faith&&(!o.faith||o.devotion<pe.devotion*Math.random())){o.faith=pe.faith;o.devotion=.4;o.secular=false;log(L,`Missionaries of ${r.name} converted the ${o.name}.`);}}
+    }
+    if(L.freeWill!==false&&pe.faith&&rel(L,pe.faith).creator&&Math.random()<.0035*(2-traitK(L,'loyalty'))*(pe.trait==='proud'?2:1)*(1+pe.tech*.15)){
+      const r=rel(L,pe.faith);pe.faith=null;pe.secular=true;pe.rebel=true;log(L,`The ${pe.name} rose against ${G.creator}: "You made us, but you will not rule us." They cast down the temples of ${r.name}.`,true);}
+    if(pe.pop>capN*.7&&Math.random()<.025*(.5+.5*traitK(L,'curiosity'))&&L.peoples.length<12){
+      const n=newPeople(L);Object.assign(n,{pop:pe.pop*.4,tech:pe.tech,era:pe.era,faith:pe.faith,devotion:pe.devotion*.8,secular:pe.secular,...(([la,lo])=>({lat:la,lon:lo}))(landSpot(L.planet,pe.lat,pe.lon,.45))});
+      pe.pop*=.6;L.peoples.push(n);log(L,`A band of the ${pe.name} wandered far and became a new people, the ${n.name}.`);
+    }
+    if(L.peoples.length>1&&Math.random()<(pe.trait==='warlike'?.022:pe.trait==='peaceful'?.002:.007)*(.25+.75*traitK(L,'aggression'))){
+      const o=pick(L.peoples);
+      if(o!==pe){
+        const holy=pe.faith&&o.faith&&pe.faith!==o.faith;
+        const [w,l]=pe.pop*(1+pe.tech)*angelWarBonus(L,pe)*rnd(.5,1.5)>o.pop*(1+o.tech)*angelWarBonus(L,o)*rnd(.5,1.5)?[pe,o]:[o,pe];
+        l.pop*=.65;w.pop*=.93;
+        if(l.pop<60){L.peoples.splice(L.peoples.indexOf(l),1);log(L,`The ${w.name} conquered the ${l.name}, who are no more.`);}
+        else{log(L,`${holy?'A holy war':'War'} between the ${pe.name} and the ${o.name}. The ${w.name} prevailed.`);if(Math.random()<.18){l.tech=Math.max(0,l.tech-.4);log(L,`A dark age fell upon the ${l.name}. Their cities emptied and their books were burned.`);}
+          if(w.faith&&Math.random()<.3){l.faith=w.faith;l.devotion=.3;}}
+      }
+    }
+  }
+  for(const pe of L.peoples)maybePray(L,pe);
+  expirePrayers(L);angelTick(L);
+  for(const r of L.religions.slice()){
+    const f=L.peoples.filter(x=>x.faith===r.id);
+    if(f.length>=2&&L.freeWill!==false&&Math.random()<.008){
+      const pe=pick(f),the=/^the /i.test(r.name)?'the ':'',base=r.name.replace(/^the /i,'').replace(/^(Reformed|Orthodox|New|True|Ascetic|Mystic|Free) /i,'');
+      const nr=newReligion(L,`${the}${pick(['Reformed','Orthodox','New','True','Ascetic','Mystic','Free'])} ${base}`,r.deity,r.creator,r.prophet);
+      pe.faith=nr.id;log(L,`Schism! The ${pe.name} broke from ${r.name} and founded ${nr.name}.`);
+    }
+  }
+}
+
+/* ================= divine acts ================= */
+const COST={reveal:30,miracle:15,inspire:10,calamity:25,prophet:20,law:10};
+const ACT_COLOR={reveal:0xffffff,miracle:0xffe39a,inspire:0x9fd8ff,calamity:0xff5a2a,prophet:0xffd67a,law:0xfff1c0};
+function act(kind){
+  const p=G.planet,L=p&&p.life;if(!L)return;
+  const C=G.creator,pe=L.peoples.find(x=>x.id==$('#aTarget').value)||L.peoples[0];
+  if(!pe)return toast('No people remain on this world.');
+  if(kind==='reveal'&&L.revealed)return toast(`You have already revealed yourself on ${p.name}.`);
+  if(kind==='law'&&!$('#aLaw').value.trim())return toast('Speak the words of your commandment first.');
+  if(L.power<COST[kind])return toast('Not enough Divine Energy. Wait, and it will gather.');
+  L.power-=COST[kind];
+  if(kind==='reveal'){
+    L.revealed=true;
+    log(L,`And ${C} appeared in the heavens over ${p.name} and spoke to every people: "I am ${C}, who made you."`,true);
+    for(const x of L.peoples){
+      const own=x.faith&&!rel(L,x.faith).creator;
+      const ch=.45+(x.trait==='pious'?.3:0)-(x.trait==='proud'?.25:0)-(own?x.devotion*.4:0)+(x.tech<3?.1:-.08*(x.tech-3));
+      if(L.freeWill===false||Math.random()<ch+(traitK(L,'loyalty')-1)*.3){x.faith=creatorFaith(L).id;x.devotion=.75;x.secular=false;log(L,`The ${x.name} fell on their faces and worshipped ${C}.`);}
+      else if(own)log(L,`The ${x.name} called ${C} a false god and kept faith with ${rel(L,x.faith).deity}.`);
+      else log(L,`The ${x.name} looked upon ${C} and chose to worship no one.`);
+    }
+    if(G.pMesh){boom(new V3(0,0,0),{scale:PLANET_R*1.6,power:1.4,pal:'white'});chime(330);}
+  }else if(kind==='prophet'){
+    const name=cap($('#aProphet').value.trim()||word(2,2));$('#aProphet').value='';
+    const r=newReligion(L,ism(name),C,true,name);
+    pe.faith=r.id;pe.devotion=.9;pe.secular=false;
+    log(L,`And ${C} spoke unto ${name} of the ${pe.name}, and ${name} became a prophet. Their followers call their faith ${r.name}.`,true);
+    G.genesis.push(`The Book of ${name}: ${name} of the ${pe.name}, on ${p.name}, heard the voice of ${C}.`);
+  }else if(kind==='law'){
+    const text=$('#aLaw').value.trim().slice(0,160);$('#aLaw').value='';
+    G.commandments.push(text);
+    for(const x of L.peoples)if(x.faith&&rel(L,x.faith).creator)x.devotion=clamp(x.devotion+.1,0,1);
+    log(L,`${C} decreed: "${text}"`,true);
+  }else if(kind==='miracle'){
+    const r=pe.faith&&rel(L,pe.faith);
+    if(r&&r.creator){pe.devotion=clamp(pe.devotion+.3,0,1);log(L,`${C} worked a wonder among the ${pe.name}, and their faith in ${r.name} burned brighter.`,true);}
+    else if(!L.revealed){
+      if(r){pe.devotion=clamp(pe.devotion+.25,0,1);log(L,`The ${pe.name} saw a wonder and praised ${r.deity}, never knowing its true author.`);}
+      else{pe.secular=false;log(L,`The ${pe.name} saw a wonder and began to ask who sent it.`);}
+    }else if(Math.random()<.6){pe.faith=creatorFaith(L).id;pe.devotion=.6;pe.secular=false;log(L,`The ${pe.name} saw the wonder of ${C} and converted to ${creatorFaith(L).name}.`,true);}
+    else log(L,`The ${pe.name} saw the wonder and dismissed it as a trick of nature.`);
+  }else if(kind==='inspire'){
+    pe.tech+=.6;log(L,`${C} whispered to the dreamers of the ${pe.name}, and they glimpsed ${DISC[Math.min(9,Math.floor(pe.tech))]}.`);
+  }else if(kind==='calamity'){
+    const c=pick(['a great flood','a plague','a famine','an earthquake','fire from the sky']);pe.pop*=1-.4*guardianShield(L,pe);
+    const r=pe.faith&&rel(L,pe.faith);
+    if(pe.trait==='pious'||(r&&r.creator)){pe.devotion=clamp(pe.devotion+.2,0,1);log(L,`${C} sent ${c} upon the ${pe.name}, and they repented.`,true);}
+    else{pe.devotion=clamp(pe.devotion-.15,0,1);log(L,`${C} sent ${c} upon the ${pe.name}, and they cursed the heavens.`);}
+  }
+  updateMarkers();paintCities(p);
+  const o=G.markObj&&G.markObj[pe.id],FX={miracle:['gold',523,.5],inspire:['blue',587,.4],prophet:['gold',440,.6],law:['white',392,.4],calamity:['red',0,1.1]};
+  if(o&&FX[kind]){const f=FX[kind];boom(wpos(o.grp),{scale:kind==='calamity'?3:1.8,power:f[2],pal:f[0],chime:f[1]||undefined});}
+  if(kind==='prophet')renderPanel();else updateSim(true);
+}
+
+/* ================= UI ================= */
+let toastT=0;
+function toast(m,ms=3500){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,ms);}
+function renderTop(){
+  const parts=[`<a data-v="universe">Universe</a>`];
+  if(G.gal)parts.push(G.view==='galaxy'?esc(G.gal.name):`<a data-v="galaxy">${esc(G.gal.name)}</a>`);
+  if(G.star)parts.push(G.view==='system'?esc(G.star.name):`<a data-v="system">${esc(G.star.name)}</a>`);
+  if(G.planet)parts.push(esc(G.planet.name));
+  $('#crumbs').innerHTML=parts.join('<span class="sep">›</span>');
+}
+$('#crumbs').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;if(v==='universe')setLevel('universe');if(v==='galaxy')setLevel('galaxy',G.gal);if(v==='system')setLevel('system',G.star);});
+const NAV='Drag to spin in any direction, even upside down · Right-drag or two fingers to move · Scroll or pinch to zoom · Keys: W A S D or arrows to fly, Q E up and down, Shift for speed';
+function renderTools(){
+  const t=$('#tools');
+  if(G.view==='planet'){t.classList.add('hide');return;}
+  t.classList.remove('hide');
+  const b=(tool,label)=>`<button data-tool="${tool}" class="${G.tool===tool?'on':''}">${label}</button>`;
+  let h='',hint='';
+  if(G.view==='universe'){
+    h=b('enter','✋ Touch')+b('galaxy','✦ Speak a Galaxy')+`<select id="opt" aria-label="Galaxy shape"><option value="random">Any shape</option><option value="spiral">Spiral</option><option value="elliptical">Elliptical</option></select>`+b('quasar','◉ Speak a Quasar')+FLY+`<button id="bWander">🧭 Wander</button><button id="bHome">🏠 Home</button>`;
+    hint=G.tool==='enter'?'Touch any galaxy, near or far, to travel to it. Touch it again to go inside. Hold ▲ Fly to cross the universe.':G.tool==='galaxy'?'Touch anywhere in the dark and speak: a galaxy is born there.':'Touch the deep and speak: a quasar ignites.';
+  }else if(G.view==='galaxy'){
+    h=b('enter','✋ Touch')+b('star','✷ Speak a Star')+`<select id="opt" aria-label="Star class"><option value="random">Any class</option>${Object.keys(STAR).map(k=>`<option value="${k}">${k}: ${STAR[k].d}</option>`).join('')}</select>`+FLY;
+    hint=G.tool==='enter'?`Every point of light is a star you can visit (${(G.gal.wild||[]).length+G.gal.stars.length} here). Touch one to fly to its worlds.`:'Touch inside the galaxy and speak: a star is kindled.';
+  }else{
+    h=b('enter','✋ Touch')+b('planet','● Speak a World')+`<select id="opt" aria-label="World type"><option value="random">Any world</option>${Object.keys(PT).map(k=>`<option value="${k}">${PT[k].label}</option>`).join('')}</select>`+FLY;
+    hint=G.tool==='enter'?'Touch a planet to descend to it.':'Touch the golden plane and speak: a world takes its orbit.';
+  }
+  h+=G.view!=='universe'?`<button id="bBack">← Back</button>`:'';
+  t.innerHTML=h+`<div class="hint">${hint}</div><div class="nav">${NAV}</div>`;
+  if($('#opt')&&G.optVal[G.view]&&[...$('#opt').options].some(o=>o.value===G.optVal[G.view]))$('#opt').value=G.optVal[G.view];
+  showGrid(G.tool!=='enter');
+}
+$('#tools').addEventListener('click',e=>{const tool=e.target.dataset.tool;if(tool){G.tool=tool;renderTools();}if(e.target.id==='bBack')back();if(e.target.id==='bWander')wander();if(e.target.id==='bHome')goHome();});
+const FLY=`<button class="hold" data-thrust="1" aria-label="Fly forward">▲ Fly</button><button class="hold" data-thrust="-1" aria-label="Fly backward">▼</button>`;
+$('#tools').addEventListener('pointerdown',e=>{const t=e.target.closest('[data-thrust]');if(t){e.preventDefault();G.thrust=+t.dataset.thrust;G.autoRot=false;G.moved=true;}});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('#tools').addEventListener(ev,()=>{G.thrust=0;}));
+$('#tools').addEventListener('change',e=>{if(e.target.id==='opt')G.optVal[G.view]=e.target.value;});
+const opt=()=>($('#opt')&&$('#opt').value)||'random';
+
+function renderPanel(){
+  const pn=$('#panel');
+  if(G.view!=='planet'){pn.classList.add('hide');return;}
+  pn.classList.remove('hide');
+  const p=G.planet;
+  if(p.type==='gas'){pn.innerHTML=`<h2>${esc(p.name)}</h2><p class="sub">Gas Giant</p><p>Storms the size of worlds rage here. Nothing can take root, but it shields the inner worlds from falling stones.</p><p class="small">${NAV}</p><button id="pBack">← Back to ${esc(G.star.name)}</button>`;return;}
+  if(!p.life){
+    const sp=G.ccSpec&&G.ccSpec.planet===p?G.ccSpec:(G.ccSpec=Object.assign(defaultSpecies(),{planet:p}));
+    const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
+    pn.innerHTML=`<h2>${esc(p.name)}</h2><p class="sub">${PT[p.type].label} world · orbiting ${esc(G.star.name)}</p>
+      <p class="small">Shape this world, create your children, then breathe life into it.</p>
+      ${sculptPanelHTML(p)}
+      <label for="eVeg">Vegetation</label><select id="eVeg">${Object.keys(VEG).map(v=>`<option${v===p.veg?' selected':''}>${v}</option>`).join('')}</select>
+      <label for="eFauna">Wildlife</label><select id="eFauna">${FAUNA.map(v=>`<option>${v}</option>`).join('')}</select>
+      <h3>Create your children</h3>
+      <div id="ccPrev" class="ccprev"></div>
+      <label for="ccName">Name of your people</label><input id="ccName" type="text" maxlength="20" value="${esc(sp.name)}">
+      <div class="grid"><div><label for="ccPlan">Body</label><select id="ccPlan">${opts(BODY_PLANS,sp.plan)}</select></div><div><label for="ccHead">Head</label><select id="ccHead">${opts(HEADS,sp.head)}</select></div></div>
+      <label class="chk"><input id="ccWings" type="checkbox"${sp.wings?' checked':''}> Wings</label>
+      <label for="ccHue">Color</label><input id="ccHue" type="range" min="0" max="360" value="${sp.hue}" style="width:100%">
+      <div class="soul">Soul Points left: <b id="ccLeft">0</b> of ${SOUL_POINTS}. Raise one trait by lowering another.</div>
+      ${TRAITS6.map(([k,l,d])=>`<label for="tr_${k}">${l}: <span id="tv_${k}">${sp.traits[k]}</span> <span class="m">· ${d}</span></label><input id="tr_${k}" data-trait="${k}" type="range" min="0" max="100" value="${sp.traits[k]}" style="width:100%">`).join('')}
+      <label class="chk"><input id="ccFree" type="checkbox"${sp.freeWill?' checked':''}> Grant free will: they may love you, forget you, or rebel</label>
+      <label for="eTribes">First tribes: <span id="eTn">3</span></label><input id="eTribes" type="range" min="2" max="6" value="3" style="width:100%">
+      <div class="row" style="margin-top:10px"><button id="ccRand">🎲 Randomize</button><button id="bSeed" class="primary">🌱 Breathe Life</button><button id="pBack">← Back</button></div>`;
+    $('#eVeg').onchange=e=>{p.veg=e.target.value;retexture(p);};
+    $('#eTribes').oninput=e=>$('#eTn').textContent=e.target.value;
+    const upd=()=>ccSet(sp),left=()=>SOUL_POINTS-TRAITS6.reduce((a,[k])=>a+sp.traits[k],0),showLeft=()=>{$('#ccLeft').textContent=left();};
+    $('#ccPlan').onchange=e=>{sp.plan=e.target.value;if(sp.plan==='winged'){sp.wings=true;$('#ccWings').checked=true;}upd();};
+    $('#ccHead').onchange=e=>{sp.head=e.target.value;upd();};
+    $('#ccWings').onchange=e=>{sp.wings=e.target.checked;upd();};
+    $('#ccHue').oninput=e=>{sp.hue=+e.target.value;upd();};
+    $('#ccName').oninput=e=>{const v=e.target.value.trim();if(v)sp.name=cap(v);};
+    $('#ccFree').onchange=e=>{sp.freeWill=e.target.checked;};
+    pn.querySelectorAll('[data-trait]').forEach(inp=>inp.oninput=()=>{const k=inp.dataset.trait,others=SOUL_POINTS-left()-sp.traits[k],v=Math.max(0,Math.min(+inp.value,SOUL_POINTS-others));inp.value=v;sp.traits[k]=v;$('#tv_'+k).textContent=v;showLeft();});
+    showLeft();upd();bindSculpt(p);
+    $('#ccRand').onclick=()=>{Object.assign(sp,randomSpecies(),{planet:p});chime(587);renderPanel();};
+    $('#bSeed').onclick=()=>{seedLife(p,sp,$('#eFauna').value,+$('#eTribes').value);boom(new V3(0,0,0),{scale:PLANET_R*1.5,power:1,pal:'green',chime:392});paintCities(p);renderPanel();updateMarkers(true);updateSettlements();SAVE.dirty=true;toast(`${p.name} lives. Watch your children, then decide: reveal yourself, or stay hidden.`,5000);};
+    return;
+  }
+  pn.innerHTML=`<div id="simHead"></div>
+    <div class="row speeds" style="margin:8px 0"><button data-sp="0" aria-label="Pause">⏸</button><button data-sp="1">1×</button><button data-sp="10">10×</button><button data-sp="100">100×</button><button data-sp="1000">1000×</button><button id="pBack">← Back</button></div>
+    <h3>Divine acts</h3>
+    <label for="aTarget">Upon the people of (or touch their city on the globe)</label><select id="aTarget"></select>
+    <div class="grid" style="margin-top:8px">
+      <button data-act="reveal">☀ Reveal Yourself · 30</button><button data-act="miracle">✨ Miracle · 15</button>
+      <button data-act="inspire">💡 Inspire · 10</button><button data-act="calamity">🌊 Calamity · 25</button></div>
+    <label for="aProphet">Anoint a prophet (their faith takes their name)</label>
+    <div class="row"><input id="aProphet" type="text" maxlength="20" placeholder="e.g. Pamela"><button data-act="prophet">Anoint · 20</button></div>
+    <label for="aLaw">Speak a commandment</label>
+    <div class="row"><input id="aLaw" type="text" maxlength="160" placeholder="Thou shalt…"><button data-act="law">Decree · 10</button></div>
+    <div id="rel">${relationshipHTML(p.life)}</div>
+    ${sculptPanelHTML(p)}
+    <div id="simStats"></div><h3>Chronicle</h3><button id="bHist" style="margin-bottom:8px">📜 Read the full history</button><div id="chron" class="chron"></div>`;
+  bindSculpt(p);lastIds='';updateSim(true);
+}
+function bindSculpt(p){
+  const box=$('#sculptBox');if(!box)return;
+  box.querySelectorAll('[data-sculpt]').forEach(b=>b.onclick=()=>{setSculpt(b.dataset.sculpt);box.querySelectorAll('[data-sculpt]').forEach(x=>x.classList.toggle('on',x.dataset.sculpt===SCULPT.mode));});
+  $('#sSize').oninput=e=>{SCULPT.size=+e.target.value;};
+  const hab=()=>{$('#sHab').textContent=`Habitability: ${Math.round(PT[p.type].hab*worldFactor(p)*100)}%`;};
+  $('#sGrav').oninput=e=>{p.gravity=+e.target.value;$('#sGravV').textContent=p.gravity.toFixed(2);applyWorldSettings(p);hab();};
+  $('#sAtmo').oninput=e=>{p.atmo=+e.target.value;$('#sAtmoV').textContent=p.atmo.toFixed(2);applyWorldSettings(p);hab();};
+}
+$('#panel').addEventListener('change',e=>{if(e.target.id==='anType')$('#anDesc').textContent=ANGELS[e.target.value].d+'.';});
+$('#panel').addEventListener('click',e=>{
+  const d=e.target.dataset;
+  if(e.target.id==='pBack')back();
+  if(e.target.id==='bHist')openHistory();
+  const t=e.target.closest('button');if(t){
+    if(t.dataset.grant)answerPrayer(+t.dataset.grant,true);
+    if(t.dataset.refuse)answerPrayer(+t.dataset.refuse,false);
+    if(t.dataset.angel)recallAngel(+t.dataset.angel);
+    if(t.id==='pSpeak')speakToProphet();
+    if(t.id==='anMake')createAngel();}
+  SAVE.dirty=true;
+  if(d.act)act(d.act);
+  if(d.sp!==undefined){G.paused=d.sp==='0';if(!G.paused)G.speed=+d.sp;updateSim(true);}
+});
+let lastIds='';
+function updateSim(force){
+  const p=G.planet;if(G.view!=='planet'||!p||!p.life||!$('#simHead'))return;
+  const L=p.life;
+  const C2=2*Math.PI*24;
+  $('#simHead').innerHTML=`<h2>${esc(p.name)}</h2><p class="sub">The ${esc(L.species)} · year ${L.year} after the Breath · ${L.revealed?`${esc(G.creator)} is revealed`:`${esc(G.creator)} is hidden`}${L.freeWill?'':' · no free will'}</p>
+    <div class="energy"><svg viewBox="0 0 60 60" width="62" height="62" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="#2a2638" stroke-width="5"/><circle cx="30" cy="30" r="24" fill="none" stroke="#ffd67a" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C2*L.power/ENERGY_MAX).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 30 30)"/><text x="30" y="35" text-anchor="middle" font-size="15" fill="#fff3cf" font-family="Georgia,serif">${Math.floor(L.power)}</text></svg>
+    <div><div class="elabel">Divine Energy</div><div class="small">Worship is your power: +${energyGain(L).toFixed(1)} each decade, ${Math.round(worshipShare(L)*100)}% of souls devoted to you. Every divine act spends it.</div></div></div>
+    <div class="small">Time: ${G.paused?'stands still':`${Math.round(G.speed*10/6).toLocaleString()} year${G.speed<1?'':'s'} pass each second`}</div>`;
+  document.querySelectorAll('#panel [data-sp]').forEach(b=>b.classList.toggle('on',G.paused?b.dataset.sp==='0':b.dataset.sp==String(G.speed)));
+  document.querySelectorAll('#panel [data-act]').forEach(b=>b.disabled=L.power<COST[b.dataset.act]||(b.dataset.act==='reveal'&&L.revealed));
+  const ids=L.peoples.map(x=>x.id+x.name).join();
+  if(ids!==lastIds||force){for(const sel of [$('#aTarget'),$('#anPe')]){if(!sel)continue;const v=sel.value;sel.innerHTML=L.peoples.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');if(L.peoples.some(x=>x.id==v))sel.value=v;}lastIds=ids;}
+  const rsig=(L.prayers||[]).map(x=>x.id+':'+(L.power>=PRAYERS[x.kind].cost)).join()+'|'+Math.floor(L.year/50)+'|'+(L.angels||[]).map(a=>a.id+(a.fallen?'f':'')+a.pe).join()+'|'+prophetsOf(L).map(x=>x.r.id+':'+x.pe.id).join();
+  if(rsig!==G.relSig||force){G.relSig=rsig;updateRelationship(L);const mk=$('#anMake');if(mk)mk.disabled=L.power<ANGEL_COST;}
+  const faiths=L.religions.map(r=>({r,f:L.peoples.filter(x=>x.faith===r.id)})).filter(o=>o.f.length);
+  const secular=L.peoples.filter(x=>!x.faith);
+  $('#simStats').innerHTML=`<h3>Peoples</h3>`+L.peoples.map(x=>{const r=x.faith&&rel(L,x.faith);return `<div class="pe"><span class="dot" style="background:${r?`hsl(${r.hue},80%,60%)`:'#888'}"></span><b>${esc(x.name)}</b> <span class="m">· ${fmt(x.pop)} · ${x.era} · ${x.trait}</span><br><span class="m">${r?`${esc(r.name)} (devotion ${Math.round(x.devotion*100)}%)`:x.secular?'Secular, worships no one':'No faith yet'}</span></div>`;}).join('')
+    +`<h3>Faiths</h3>`+(faiths.length?faiths.map(o=>`<div class="pe"><span class="dot" style="background:hsl(${o.r.hue},80%,60%)"></span><b>${esc(cap(o.r.name))}</b> <span class="m">· ${fmt(o.f.reduce((a,x)=>a+x.pop,0))} faithful<br>worships ${esc(o.r.deity)}${o.r.creator?' (you)':''}${o.r.prophet?` · prophet ${esc(o.r.prophet)}`:''}</span></div>`).join(''):'<p class="small">No faiths yet. Given time, they will look up and wonder.</p>')
+    +(secular.length?`<p class="small">${secular.length} ${secular.length===1?'people worships':'peoples worship'} no one.</p>`:'');
+  $('#chron').innerHTML=L.chron.slice(0,25).map(c=>`<p><span class="y">Y${c.y}</span>${esc(c.txt)}</p>`).join('');
+}
+function openBook(){
+  const C=esc(G.creator);let h=`<h2>The Book of ${C}</h2><p style="text-align:center;font-style:italic">as written by the creation</p><h3>Genesis</h3>`;
+  h+=`<p><sup>1</sup>In the beginning there was only darkness. Then ${C} spoke, and there was light.</p>`;
+  G.genesis.forEach((l,i)=>h+=`<p><sup>${i+2}</sup>${esc(l)}</p>`);
+  for(const p of G.living){const L=p.life;if(!L.sacred.length)continue;h+=`<h3>Chronicles of ${esc(p.name)}</h3>`;L.sacred.forEach((l,i)=>h+=`<p><sup>${i+1}</sup>${esc(l)}</p>`);}
+  h+=`<h3>Commandments</h3>`+(G.commandments.length?G.commandments.map((c,i)=>`<p><sup>${i+1}</sup>${esc(c)}</p>`).join(''):`<p><i>${C} has not yet spoken any law.</i></p>`);
+  h+=`<button id="bClose">Close the book</button>`;
+  $('#book').innerHTML=h;$('#modal').classList.remove('hide');$('#bClose').onclick=()=>$('#modal').classList.add('hide');
+}
+$('#bBook').onclick=openBook;
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.add('hide');});
+
+/* ================= intro: the void, the singularity, the Big Bang ================= */
+let bang=null;
+function startBang(){
+  audio();rumbleRise(1.5);
+  const core=glowSprite(0xffffff,1,1),spk=glowSprite(0xe8f0ff,1,0,SPIKE);scene.add(core);scene.add(spk);
+  bang={t:0,stage:0,core,spk,parts:[],neb:new THREE.Group()};scene.add(bang.neb);
+}
+function detonate(){
+  const b=bang;b.stage=1;
+  $('#whiteout').style.transition='none';$('#whiteout').style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#whiteout').style.transition='opacity 1.8s ease-out';$('#whiteout').style.opacity=0;}));
+  boomSound(2.4);setTimeout(()=>boomSound(1.2),350);
+  G.shake=3;G.bloomBoost=2.5;
+  const mk=(n,scale,drag,fade,pal)=>{const p=burstPoints(n,PALETTES[pal]);p.scale.setScalar(scale);p.material.uniforms.uSz.value=scale;p.material.uniforms.uDrag.value=drag;p.material.uniforms.uFade.value=fade;p.material.uniforms.uDrift.value=.025;p.userData.spin=rnd(-.04,.04);scene.add(p);b.parts.push(p);};
+  mk(MOBILE?14000:30000,95,.9,18,'cosmic');mk(MOBILE?5000:10000,150,1.4,9,'white');mk(MOBILE?3000:6000,60,.5,24,'gold');
+  b.cr=G.creatorFig||buildCreatorFigure();G.creatorFig=null;scene.add(b.cr.grp);
+  b.gal=newbornGalaxy();b.cr.grp.add(b.gal.grp);
+  for(let i=0;i<3;i++){const rg=glowSprite(i===1?0xffc27a:0xbfd8ff,1,1,RING);scene.add(rg);b.parts.push(rg);rg.userData.ring={d:i*.22,max:200+i*90};}
+  const keys=['cliffs','hii','teal','violet','ember','cliffs','hii','teal'];
+  keys.forEach((k,i)=>{const s=nebSprite(k,rnd(110,190),0),a=i/keys.length*6.2832;s.position.set(Math.cos(a)*rnd(75,120),Math.sin(a)*rnd(40,70),-rnd(60,130));s.userData.a=rnd(.12,.22);s.userData.v=new V3(gauss(),gauss()*.5,gauss()).multiplyScalar(rnd(.6,1.6));s.userData.spin=rnd(-.06,.06);b.neb.add(s);});
+}
+function updateBang(dt){
+  const b=bang;if(!b)return;b.t+=dt;const t=b.t;
+  if(b.stage===0){const s=2+t*t*6+Math.sin(t*50)*t*1.5;b.core.scale.setScalar(s);b.spk.scale.setScalar(s*5);b.spk.material.opacity=Math.min(1,t);G.shake=t*.6;if(t>=1.5)detonate();return;}
+  const e=t-1.5;
+  b.core.scale.setScalar(20+e*900);b.core.material.opacity=clamp(1-e/1.2,0,1);b.spk.scale.setScalar(200+e*300);b.spk.material.opacity=clamp(1-e/1.6,0,1);
+  for(const p of b.parts){if(p.isPoints)p.material.uniforms.uAge.value=e;else{const r=p.userData.ring,k=clamp((e-r.d)/2.2,0,1);p.scale.setScalar(5+k*r.max);p.material.opacity=e<r.d?0:(1-k)*.9;}}
+  b.neb.children.forEach(s=>{s.material.opacity=clamp((e-1.2)/3,0,1)*s.userData.a;s.position.addScaledVector(s.userData.v,dt);s.material.rotation+=s.userData.spin*dt;});b.neb.rotation.y+=dt*.03;
+  for(const p of b.parts)if(p.isPoints){p.rotation.y+=p.userData.spin*dt;p.rotation.z+=p.userData.spin*.5*dt;}
+  if(b.gal){const g=b.gal,f=clamp((e-1)/4,0,1);g.spin.rotation.y+=dt*.12;g.grp.scale.setScalar(.25+.75*(1-Math.pow(1-f,3)));
+    g.stars.material.uniforms.uOpacity.value=f*.8;if(g.dust)g.dust.material.uniforms.uOpacity.value=f*.6;g.glow.material.opacity=f*.5;g.tilt.rotation.z=Math.sin(e*.04)*.12;}
+  if(b.cr){const c=b.cr,f=clamp((e-1.2)/3.5,0,1),ef=1-Math.pow(1-f,3);
+    c.pts.material.uniforms.uOpacity.value=ef;c.halo.material.opacity=ef*.12;c.rays.material.opacity=ef*(.1+.04*Math.sin(e*1.3));c.world.material.opacity=clamp((e-2.5)/2.5,0,1);c.watm.visible=c.world.material.opacity>.05;c.world.rotation.y+=dt*.25;
+    c.grp.scale.setScalar(.65+.35*ef);c.grp.position.set(0,Math.sin(e*.45)*1.6-5,0);c.grp.rotation.y=Math.atan2(camera.position.x,camera.position.z);}
+  SKY.rotation.y+=dt*.006;SKY.rotation.x=Math.sin(e*.03)*.06;
+  setSky(clamp((e-.8)/3.5,0,1));
+  const ca=e*.045,cr=96+Math.min(e,8)*4;camera.position.set(Math.sin(ca)*cr,Math.sin(e*.11)*12+4,Math.cos(ca)*cr);camera.lookAt(0,3,0);
+}
+function newbornGalaxy(){
+  const g={type:'spiral',arms:ri(2,3),tw:rnd(4.5,6)},grp=new THREE.Group(),tilt=new THREE.Group(),spin=new THREE.Group();
+  tilt.rotation.x=.3;grp.add(tilt);tilt.add(spin);const cl=galaxyCloud(g,62,MOBILE?9000:18000,true);
+  cl.stars.material.uniforms.uOpacity.value=0;spin.add(cl.stars);if(cl.dust){cl.dust.material.uniforms.uOpacity.value=0;spin.add(cl.dust);}
+  const glow=glowSprite(new THREE.Color().setHSL(.1,.55,.75),30,0);grp.add(glow);grp.position.set(0,6,0);
+  return {grp,tilt,spin,stars:cl.stars,dust:cl.dust,glow};
+}
+function endBang(){if(!bang)return;[bang.core,bang.spk,bang.neb,...bang.parts,...(bang.cr?[bang.cr.grp]:[])].forEach(o=>{scene.remove(o);disposeTree(o);});bang=null;}
+$('#intro').addEventListener('click',()=>{
+  if(G.phase!=='void')return;
+  G.phase='bang';$('#hint').classList.add('hide');startBang();
+  setTimeout(()=>$('#title').classList.remove('hide'),2500);
+  setTimeout(()=>{$('#nameForm').classList.remove('hide');$('#nameIn').focus();},4600);
+});
+function begin(mode,data){
+  if(G.phase!=='bang')return;
+  if(mode!=='continue'&&!$('#nameIn').value.trim()){$('#nameMsg').textContent='Type the name your creations will call you.';$('#nameIn').focus();return;}
+  G.creator=mode==='continue'?data.creator:cap($('#nameIn').value.trim().slice(0,20));
+  G.phase='play';$('#intro').classList.add('hide');$('#top').classList.remove('hide');endBang();drone();
+  G.deepTarget=mode==='manual'?.12:.4;
+  if(mode==='continue')restoreSave(data);
+  addUniverseAtmosphere();
+  if(mode==='manual')toast(`Welcome, ${G.creator}. The void is yours. Choose "Speak a Galaxy" and touch the dark.`,6000);
+  else if(mode!=='continue')makePreset();
+  setLevel('universe');G.fly.p0.copy(camera.position);G.fly.dur=2.6;
+  if(mode==='manual'){G.tool='galaxy';renderTools();}
+  if(SCENARIOS[mode])startScenario(mode);
+  if(mode==='tutorial'){G.tut=0;tutShow();}
+  if(mode==='continue'){SAVE.lastAt=Date.now();SAVE.dirty=false;toast(`Welcome back, ${G.creator}. Your universe is as you left it.`,5000);}
+  else SAVE.lastAt=Date.now()-110000;
+}
+$('#bPreset').onclick=e=>{e.stopPropagation();begin('preset');};
+$('#bManual').onclick=e=>{e.stopPropagation();begin('manual');};
+$('#bTutorial').onclick=e=>{e.stopPropagation();begin('tutorial');};
+document.querySelectorAll('[data-scn]').forEach(b=>b.onclick=e=>{e.stopPropagation();begin(b.dataset.scn);});
+$('#bContinue').onclick=async e=>{e.stopPropagation();const b=$('#bContinue');b.disabled=true;b.textContent='Opening your universe…';
+  try{const str=await readSaveString();const d=str&&JSON.parse(str);if(!d||d.v!==1)throw 0;begin('continue',d);}
+  catch(err){b.disabled=false;b.textContent='Continue';toast('Your saved universe could not be opened. Download a backup from the 💾 menu once you are playing.',6000);}};
+$('#nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')begin('preset');});
+$('#bSave').onclick=openSaveDialog;
+$('#gNext').onclick=()=>{if(G.tut>=0){G.tut++;if(G.tut>=TUT.length)G.tut=-1;tutShow();}};
+$('#gSkip').onclick=()=>{G.tut=-1;tutShow();};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&SAVE.dirty)saveNow();});
+addEventListener('pagehide',()=>{if(SAVE.dirty)saveNow();});
+
+/* build the heavy procedural textures while the player looks at the void */
+(function prebuild(){
+  const jobs=[()=>buildSky(),...Object.keys(NEB_PAL).map((k,i)=>()=>{NEB[k]=nebulaTex(k,(i+1)*13.7);}),()=>{G.creatorFig=buildCreatorFigure();}];
+  let i=0;const step=()=>{if(i<jobs.length){jobs[i++]();setTimeout(step,0);}else G.ready=true;};setTimeout(step,30);
+})();
+
+/* ================= main loop ================= */
+let last=performance.now(),cityTick=0;
+const _sh=new V3();
+function frame(now){
+  const raw=Math.min(.25,(now-last)/1000),dt=Math.min(.05,raw);last=now;G.t+=dt;U_TIME.value=G.t;
+  if(G.phase==='bang')updateBang(raw);
+  if(G.phase==='play'){
+    for(const g of G.galaxies)g.spin3.rotation.y+=g.spin*dt;
+    for(const q of G.quasars){const s=26*(.8+.2*Math.sin(G.t*4+q.ph));q.core.scale.set(s,s,1);q.disk.rotation.z+=dt*.6;}
+    if(G.view==='galaxy'&&G.detailSpin)G.detailSpin.rotation.y+=G.gal.spin*.6*dt;
+    if(G.view==='system')for(const o of G.sysPlanets){const a=o.p.a0+G.t*o.p.speed,R=SYS_R*o.p.r;o.m.position.set(Math.cos(a)*R,0,Math.sin(a)*R);o.m.rotation.y+=dt*.4;}
+    if(G.view==='planet'&&G.pMesh){G.pMesh.rotation.y+=dt*.03;if(G.clouds)G.clouds.rotation.y+=dt*.042;}
+    for(const r of G.rings){r.lookAt(camera.position);r.material.opacity=.45+.35*Math.sin(G.t*3);}
+    if(deepSphere&&G.deepTarget!==undefined){const cur=deepSphere.material.opacity;deepSphere.material.opacity=cur+(G.deepTarget-cur)*Math.min(1,dt*.8);}
+    if(!G.paused&&G.living.length){G.acc+=dt*G.speed;let n=0;while(G.acc>=6&&n<60){G.acc-=6;n++;G.living.forEach(tick);}if(G.acc>360)G.acc=0;
+      if(n){SAVE.dirty=true;const now=performance.now();if(now-(G.uiT||0)>220){G.uiT=now;updateSim();updateMarkers();}if((cityTick+=n)>=4&&G.view==='planet'&&G.planet&&G.planet.life){cityTick=0;paintCities(G.planet);}}}
+    if(G.view==='planet'&&G.planet&&G.planet.life){updateAngels();if((G.setT=(G.setT||0)+dt)>1){G.setT=0;updateSettlements();}}
+    if((G.tutT=(G.tutT||0)+raw)>.4){G.tutT=0;tutCheck();}
+    if(SAVE.kind!=='none'&&SAVE.dirty&&!SAVE.busy&&Date.now()-SAVE.lastAt>120000)saveNow();
+  }
+  if(G.phase==='play'){
+    if(starfield){const want=G.view==='universe'?.3:1,u=starfield.material.uniforms.uOpacity;u.value+=(want-u.value)*Math.min(1,dt*2);for(const s of skySpikes)s.material.opacity=u.value*s.userData.a;}
+    if(G.view==='universe'){updateCosmos();updateLOD(dt);}
+    if((COS.hudT+=dt)>.3){COS.hudT=0;updateHud();}
+    if(G.autoRot&&!G.fly){const off=camera.position.clone().sub(controls.target).applyAxisAngle(camera.up,dt*.035);camera.position.copy(controls.target).add(off);}
+    updateMove(raw);
+  }
+  SKY.position.copy(camera.position);
+  updateFly(raw);
+  if(!G.fly)controls.update();
+  updateFx(dt);updateGrow(dt);updateLabels();if(G.view==='planet'&&G.phase==='play')ccRender();
+  SUNVIEW.value.copy(SUN_DIR).transformDirection(camera.matrixWorldInverse);
+  G.bloomBoost*=Math.exp(-dt*1.2);G.shake*=Math.exp(-dt*3.2);
+  if(bloom){bloom.strength=(BLOOM[G.phase==='play'?G.view:'intro']||1)+G.bloomBoost;bloom.threshold=G.phase==='play'&&G.view==='planet'?.62:.22;}
+  const sh=G.shake>.01;
+  if(sh){_sh.set(gauss(),gauss(),gauss()).multiplyScalar(G.shake*camera.position.distanceTo(controls.target)*.004);camera.position.add(_sh);}
+  if(composer)composer.render();else renderer.render(scene,camera);
+  if(sh)camera.position.sub(_sh);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

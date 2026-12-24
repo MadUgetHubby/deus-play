@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEUS</title>
+<style>
+:root{--bg:#000;--ink:#f3ecdd;--dim:#a39c8c;--gold:#ffd67a;--panel:rgba(14,12,22,.92);--line:rgba(255,214,122,.22);--btn:#1d1a2b;--btnh:#2c2742}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;overflow:hidden}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+button,select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{cursor:pointer}button:hover{background:var(--btnh)}button.on{border-color:var(--gold);color:var(--gold)}
+button.primary{background:#5a4512;border-color:var(--gold);color:#fff3cf}
+button:disabled{opacity:.4;cursor:default}
+.hide{display:none!important}
+#intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:16px;cursor:pointer}
+#hint{color:#555;letter-spacing:.4em;font-size:13px;animation:breath 3s ease-in-out infinite}
+@keyframes breath{50%{color:#999}}
+#title h1{font-size:clamp(64px,16vw,150px);margin:0;letter-spacing:.25em;padding-left:.25em;color:#fff8e6;text-shadow:0 0 30px #ffd67a,0 0 80px #ff9d3d;animation:rise 2.4s ease-out}
+@keyframes rise{from{opacity:0;letter-spacing:1em;filter:blur(8px)}to{opacity:1}}
+.langs{color:var(--dim);letter-spacing:.2em;font-size:14px;margin:6px 0 26px;animation:fade 3s}
+@keyframes fade{from{opacity:0}}
+#nameForm{animation:fade 1.5s;cursor:default;display:flex;flex-direction:column;gap:12px;align-items:center;max-width:460px}
+#nameForm input{font-size:20px;text-align:center;width:260px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.small{font-size:13px;color:var(--dim);line-height:1.5}
+#top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(#000c,#0000);flex-wrap:wrap}
+#crumbs{flex:1;font-size:15px;min-width:0}
+#crumbs a{color:var(--gold);cursor:pointer;text-decoration:none}#crumbs span.sep{color:var(--dim);margin:0 6px}
+#tools{position:fixed;bottom:0;left:0;right:0;padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;background:linear-gradient(#0000,#000d)}
+#tools .hint{width:100%;text-align:center;font-size:13px;color:var(--dim)}
+#panel{position:fixed;right:0;top:56px;bottom:0;width:360px;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px 24px}
+@media (max-width:800px){#panel{left:0;width:auto;top:50%;border-left:0;border-top:1px solid var(--line)}}
+#panel h2{margin:0 0 2px;color:var(--gold);font-weight:normal;letter-spacing:.05em}
+#panel h3{margin:16px 0 6px;font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);font-weight:normal}
+#panel label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+#panel select,#panel input[type=text]{width:100%}
+#panel .row{justify-content:flex-start}#panel .row input{flex:1;min-width:120px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sub{color:var(--dim);margin:0 0 8px;font-size:14px}
+.bar{height:6px;background:#2a2638;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.pe{padding:6px 0;border-bottom:1px solid #ffffff10;font-size:13px}
+.pe b{font-weight:normal;color:#fff}.pe .m{color:var(--dim)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.chron p{margin:0 0 7px;font-size:13px;line-height:1.45}.chron .y{color:var(--gold);font-size:11px;margin-right:6px}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:10px;max-width:min(90vw,520px);text-align:center;font-size:14px;transition:opacity .4s;pointer-events:none;z-index:5}
+#modal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+#book{background:#f1e6c8;color:#2b2112;max-width:640px;width:100%;max-height:86vh;overflow-y:auto;border-radius:6px;padding:28px 32px;box-shadow:0 0 60px #ffd67a55}
+#book h2{text-align:center;margin:0 0 4px;letter-spacing:.1em}#book h3{margin:22px 0 8px;border-bottom:1px solid #2b211233;font-variant:small-caps}
+#book p{line-height:1.6;margin:0 0 6px}#book sup{color:#8a2b10;margin-right:4px}
+#book button{background:#2b2112;color:#f1e6c8;margin-top:16px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="intro">
+  <div id="hint">touch the void</div>
+  <div id="title" class="hide">
+    <h1>DEUS</h1>
+    <div class="langs">Deus · Theos · Deva · Dios · Elohim</div>
+    <div id="nameForm" class="hide">
+      <div class="small">Speak your name, Creator</div>
+      <input id="nameIn" type="text" maxlength="20" placeholder="Marvin" autocomplete="off">
+      <div class="row">
+        <button id="bPreset" class="primary">Preset Universe</button>
+        <button id="bManual">Hands-On God Mode</button>
+      </div>
+      <div class="small">Preset gives you a finished cosmos with a cradle world ready for life.<br>God Mode is an empty void. You place every galaxy, quasar, star and planet yourself.</div>
+    </div>
+  </div>
+</div>
+
+<div id="top" class="hide">
+  <div id="crumbs"></div>
+  <button id="bBook">📜 Scripture</button>
+</div>
+<div id="tools" class="hide"></div>
+<div id="panel" class="hide"></div>
+<div id="toast" style="opacity:0"></div>
+<div id="modal" class="hide"><div id="book"></div></div>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SYL=['ka','lo','ra','mi','zen','tho','vel','an','or','is','ul','dra','mar','sa','ne','qu','ith','os','el','ba','ru','te','yon','ae','kor','li','vas','um','esh','tar'];
+const word=(a=2,b=3)=>{let n=ri(a,b),s='';for(let i=0;i<n;i++)s+=pick(SYL);return cap(s);};
+const an=w=>(/^[aeiou]/i.test(w)?'an ':'a ')+w;
+const ism=n=>/ism$/i.test(n)?n:n+'ism';
+const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':Math.round(n)+'';
+
+/* ---------- canvas ---------- */
+const cv=$('#c'),cx=cv.getContext('2d');
+let W=0,H=0;
+function resize(){const d=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);}
+addEventListener('resize',resize);resize();
+const BG=Array.from({length:380},()=>[Math.random(),Math.random(),Math.random()]);
+
+/* ---------- data ---------- */
+const STAR={O:{c:'#9bb0ff',s:9,d:'blue supergiant'},B:{c:'#aabfff',s:8,d:'blue giant'},A:{c:'#cad7ff',s:7,d:'white star'},F:{c:'#f8f7ff',s:6,d:'yellow-white star'},G:{c:'#fff1c9',s:6,d:'yellow star'},K:{c:'#ffd2a1',s:5,d:'orange dwarf'},M:{c:'#ff9f6f',s:4,d:'red dwarf'}};
+const PT={
+  terran:{c:'#2f6fc4',land:'#4caf50',label:'Terran',hab:1},
+  ocean:{c:'#1b4f96',land:'#6fbf73',label:'Ocean',hab:.8},
+  jungle:{c:'#245f7a',land:'#1f8a3a',label:'Jungle',hab:.9},
+  desert:{c:'#b88a52',land:'#d9b27a',label:'Desert',hab:.55},
+  ice:{c:'#9fc4d6',land:'#eef7fb',label:'Ice',hab:.45},
+  volcanic:{c:'#2d1717',land:'#d2451e',label:'Volcanic',hab:.3},
+  gas:{c:'#d8a66a',land:'#b9784a',label:'Gas Giant',hab:0}};
+const VEG={'Great forests':'#2e8b3e','Endless grasslands':'#9bbf4a','Fungal jungles':'#a05ab5','Crystal flora':'#5fd3d3','Red moss':'#b5452f'};
+const FAUNA=['Mammals','Great reptiles','Insect swarms','Sky-birds','Amphibians','Sea leviathans'];
+const SPECIES=['Humanoids','Saurians','Avians','Insectoids','Cephalopods'];
+const ERAS=['Stone Age','Bronze Age','Iron Age','Classical Age','Medieval Age','Age of Sail','Industrial Age','Atomic Age','Information Age','Stellar Age'];
+const DISC=['fire-keeping','the wheel','writing','mathematics','astronomy','the printing press','steam power','the atom','the global network','ships that cross the stars'];
+const TRAITS=['pious','curious','warlike','proud','peaceful'];
+
+/* ---------- game state ---------- */
+const G={creator:'Marvin',phase:'void',t:0,t0:0,view:'universe',gal:null,star:null,planet:null,tool:'enter',
+  galaxies:[],quasars:[],genesis:[],commandments:[],counts:{gal:0,star:0,planet:0,quasar:0},living:[],
+  speed:1,paused:false,acc:0,cradle:null,particles:[]};
+window.G=G;
+
+function genesis(kind,text,first){
+  const n=++G.counts[kind];
+  if(n<=first)G.genesis.push(text);
+  else if(n===first+1)G.genesis.push({gal:`And ${G.creator} made galaxies beyond counting, and saw that they were good.`,star:`And ${G.creator} kindled stars beyond number.`,planet:`And ${G.creator} set worlds without end upon their paths.`,quasar:`And ${G.creator} set more beacons in the deep.`}[kind]);
+}
+
+function makeGalaxy(x,y,type){
+  type=type==='random'||!type?pick(['spiral','spiral','elliptical']):type;
+  const g={name:word(2,3),x,y,type,size:rnd(.75,1.3),hue:ri(0,360),rot:rnd(6.28),spin:rnd(.015,.04)*(Math.random()<.5?-1:1),stars:[],pts:[]};
+  const arms=ri(2,4),tw=rnd(4,7);
+  for(let i=0;i<280;i++){
+    if(type==='spiral'){const r=Math.pow(Math.random(),.6),th=r*tw+(i%arms)*6.2832/arms+rnd(-.35,.35)*(1-r*.5);g.pts.push([Math.cos(th)*r,Math.sin(th)*r,Math.random()]);}
+    else{const r=Math.min(1,Math.abs(gauss())*.42),th=rnd(6.28);g.pts.push([Math.cos(th)*r,Math.sin(th)*r*.65,Math.random()]);}
+  }
+  G.galaxies.push(g);
+  genesis('gal',`And ${G.creator} gathered the scattered light, and it became ${an(type)} galaxy, and ${G.creator} named it ${g.name}.`,3);
+  return g;
+}
+function makeQuasar(x,y){const q={name:word(1,2)+'-'+ri(100,999),x,y,ph:rnd(6.28)};G.quasars.push(q);
+  genesis('quasar',`And ${G.creator} set a quasar, ${q.name}, burning at the edge of all things, a beacon in the deep.`,1);return q;}
+function makeStar(g,x,y,cls){
+  cls=!cls||cls==='random'?pick(['O','B','A','F','G','G','K','K','M','M','M']):cls;
+  const s={name:word(2,2),cls,x,y,planets:[]};g.stars.push(s);
+  genesis('star',`And in ${g.name}, ${G.creator} kindled ${s.name}, ${an(STAR[cls].d)}.`,3);
+  return s;
+}
+function makePlanet(s,r,ang,type){
+  type=!type||type==='random'?pick(Object.keys(PT)):type;
+  const speed=.12/Math.pow(r,1.5);
+  const p={name:word(2,3),type,r,speed,a0:ang-G.t*speed,size:type==='gas'?rnd(11,15):rnd(5,9),veg:Object.keys(VEG)[0],blobs:[],life:null};
+  const nb=type==='ocean'?6:type==='desert'||type==='volcanic'?20:13;
+  for(let i=0;i<nb;i++)p.blobs.push([rnd(6.28),rnd(-1.2,1.2),rnd(.15,.45)]);
+  s.planets.push(p);s.planets.sort((a,b)=>a.r-b.r);
+  genesis('planet',`And around ${s.name}, ${G.creator} set ${p.name}, ${an(PT[type].label.toLowerCase())} world.`,4);
+  return p;
+}
+function makePreset(){
+  for(let i=0;i<7;i++){
+    let x,y,ok,tries=0;
+    do{x=rnd(.12,.88);y=rnd(.18,.78);ok=G.galaxies.every(g=>Math.hypot((g.x-x)*W,(g.y-y)*H)>Math.min(W,H)*.2);}while(!ok&&++tries<40);
+    const g=makeGalaxy(x,y);
+    for(let j=0;j<ri(6,10);j++){const r=rnd(.15,.95),a=rnd(6.28);const s=makeStar(g,Math.cos(a)*r,Math.sin(a)*r);
+      for(let k=0;k<ri(1,6);k++)makePlanet(s,rnd(.2,.95),rnd(6.28));}
+  }
+  for(let i=0;i<2;i++)makeQuasar(rnd(.05,.95),rnd(.15,.85));
+  const g=G.galaxies[0],s=g.stars[0];s.cls='G';
+  const p=makePlanet(s,.45,rnd(6.28),'terran');
+  G.cradle={g,s,p};
+  toast(`A cradle world awaits: ${p.name}, around the star ${s.name}, in the galaxy ${g.name}. Look for the golden ring.`,7000);
+}
+
+/* ---------- life & simulation ---------- */
+function newPeople(L){return {id:++L.uid,name:word(2,2)+(pick(['i','ans','ites','ar','ese'])),pop:rnd(80,300),tech:0,faith:null,devotion:0,
+  lon:rnd(6.28),lat:rnd(-1,1),trait:pick(TRAITS),hue:ri(0,360),era:ERAS[0],stellar:false};}
+function newReligion(L,name,deity,creator,prophet){const r={id:++L.uid,name,deity,creator,prophet,hue:ri(0,360)};L.religions.push(r);return r;}
+const rel=(L,id)=>L.religions.find(r=>r.id===id);
+function creatorFaith(L){if(!L.creatorFaith){const r=newReligion(L,ism(G.creator),G.creator,true,null);r.hue=45;L.creatorFaith=r.id;}return rel(L,L.creatorFaith);}
+function log(L,txt,sacred){L.chron.unshift({y:L.year,txt});if(L.chron.length>80)L.chron.pop();if(sacred)L.sacred.push(txt);}
+
+function seedLife(p,species,fauna,tribes){
+  const L=p.life={species,fauna,veg:p.veg,hab:PT[p.type].hab,year:0,uid:0,peoples:[],religions:[],chron:[],sacred:[],revealed:false,power:60,creatorFaith:null};
+  for(let i=0;i<tribes;i++)L.peoples.push(newPeople(L));
+  log(L,`${G.creator} breathed upon ${p.name}. ${p.veg} spread over the land, ${fauna.toLowerCase()} filled it, and the first ${species.toLowerCase()} opened their eyes.`,true);
+  G.genesis.push(`And ${G.creator} breathed upon ${p.name}, and it lived. And ${G.creator} made ${species.toLowerCase()} in the image of a dream.`);
+  G.living.push(p);
+}
+
+function tick(p){
+  const L=p.life,C=G.creator;L.year+=10;L.power=Math.min(100,L.power+2);
+  for(const pe of L.peoples.slice()){
+    if(!L.peoples.includes(pe))continue;
+    const capN=900*Math.pow(1+pe.tech,2.2)*L.hab;
+    pe.pop=Math.max(12,pe.pop*(1+.05*L.hab*(1-pe.pop/capN)+rnd(-.01,.01)));
+    pe.tech+=.013*(pe.trait==='curious'?1.6:1)*(1+Math.log10(pe.pop)/5)*rnd(.4,1.6);
+    const era=ERAS[Math.min(9,Math.floor(pe.tech))];
+    if(era!==pe.era){pe.era=era;log(L,`The ${pe.name} discovered ${DISC[Math.min(9,Math.floor(pe.tech))]} and entered the ${era}.`);}
+    if(pe.tech>=9&&!pe.stellar){pe.stellar=true;log(L,`The ${pe.name} have built ${DISC[9]}. One day they may come looking for their maker.`,true);}
+    if(!pe.faith){
+      if(!pe.secular&&Math.random()<.035){
+        if(L.revealed&&Math.random()<.5){pe.faith=creatorFaith(L).id;pe.devotion=.5;log(L,`The ${pe.name} remembered the one who appeared in the sky, and took up ${creatorFaith(L).name}.`);}
+        else{const god=word(2,2),r=newReligion(L,pick([`the Way of ${god}`,`${ism(god)}`,`the Cult of ${god}`,`the Children of ${god}`]),god,false,null);
+          pe.faith=r.id;pe.devotion=.6;log(L,`The ${pe.name} looked to the sky and named a god of their own: ${god}. Thus began ${r.name}.`);}
+      }
+    }else{
+      const r=rel(L,pe.faith);
+      const decay=pe.tech>4?.0035*(pe.tech-4):.0008;
+      pe.devotion=clamp(pe.devotion-decay+(pe.trait==='pious'?.002:0),0,1);
+      if(pe.devotion<.05){log(L,`The ${pe.name} turned away from ${r.name}, trusting reason over heaven.`);pe.faith=null;pe.secular=true;}
+      else if(Math.random()<.04*pe.devotion){const o=pick(L.peoples);
+        if(o!==pe&&o.faith!==pe.faith&&(!o.faith||o.devotion<pe.devotion*Math.random())){o.faith=pe.faith;o.devotion=.4;o.secular=false;log(L,`Missionaries of ${r.name} converted the ${o.name}.`);}}
+    }
+    if(pe.pop>capN*.7&&Math.random()<.025&&L.peoples.length<12){
+      const n=newPeople(L);Object.assign(n,{pop:pe.pop*.4,tech:pe.tech,era:pe.era,faith:pe.faith,devotion:pe.devotion*.8,secular:pe.secular,lon:pe.lon+rnd(-.7,.7),lat:clamp(pe.lat+rnd(-.4,.4),-1.2,1.2)});
+      pe.pop*=.6;L.peoples.push(n);log(L,`A band of the ${pe.name} wandered far and became a new people, the ${n.name}.`);
+    }
+    if(L.peoples.length>1&&Math.random()<(pe.trait==='warlike'?.022:pe.trait==='peaceful'?.002:.007)){
+      const o=pick(L.peoples);
+      if(o!==pe){
+        const holy=pe.faith&&o.faith&&pe.faith!==o.faith;
+        const [w,l]=pe.pop*(1+pe.tech)*rnd(.5,1.5)>o.pop*(1+o.tech)*rnd(.5,1.5)?[pe,o]:[o,pe];
+        l.pop*=.65;w.pop*=.93;
+        if(l.pop<60){L.peoples.splice(L.peoples.indexOf(l),1);log(L,`The ${w.name} conquered the ${l.name}, who are no more.`);}
+        else{log(L,`${holy?'A holy war':'War'} between the ${pe.name} and the ${o.name}. The ${w.name} prevailed.`);
+          if(w.faith&&Math.random()<.3){l.faith=w.faith;l.devotion=.3;}}
+      }
+    }
+  }
+  for(const r of L.religions.slice()){
+    const f=L.peoples.filter(x=>x.faith===r.id);
+    if(f.length>=2&&Math.random()<.008){
+      const pe=pick(f),base=r.name.replace(/^(the )?(Reformed|Orthodox|New|True|Ascetic|Mystic|Free) /i,'');
+      const nr=newReligion(L,`${pick(['Reformed','Orthodox','New','True','Ascetic','Mystic','Free'])} ${base}`,r.deity,r.creator,r.prophet);
+      pe.faith=nr.id;log(L,`Schism! The ${pe.name} broke from ${r.name} and founded ${nr.name}.`);
+    }
+  }
+}
+
+/* ---------- divine acts ---------- */
+const COST={reveal:30,miracle:15,inspire:10,calamity:25,prophet:20,law:10};
+function act(kind){
+  const p=G.planet,L=p&&p.life;if(!L)return;
+  const C=G.creator,pe=L.peoples.find(x=>x.id==$('#aTarget').value)||L.peoples[0];
+  if(!pe)return toast('No people remain on this world.');
+  if(kind==='reveal'&&L.revealed)return toast(`You have already revealed yourself on ${p.name}.`);
+  if(kind==='law'&&!$('#aLaw').value.trim())return toast('Speak the words of your commandment first.');
+  if(L.power<COST[kind])return toast('Not enough divine power. Wait, and it will gather.');
+  L.power-=COST[kind];
+  if(kind==='reveal'){
+    L.revealed=true;
+    log(L,`And ${C} appeared in the heavens over ${p.name} and spoke to every people: "I am ${C}, who made you."`,true);
+    for(const x of L.peoples){
+      const own=x.faith&&!rel(L,x.faith).creator;
+      let ch=.45+(x.trait==='pious'?.3:0)-(x.trait==='proud'?.25:0)-(own?x.devotion*.4:0)+(x.tech<3?.1:-.08*(x.tech-3));
+      if(Math.random()<ch){x.faith=creatorFaith(L).id;x.devotion=.75;x.secular=false;log(L,`The ${x.name} fell on their faces and worshipped ${C}.`);}
+      else if(own)log(L,`The ${x.name} called ${C} a false god and kept faith with ${rel(L,x.faith).deity}.`);
+      else log(L,`The ${x.name} looked upon ${C} and chose to worship no one.`);
+    }
+  }else if(kind==='prophet'){
+    const name=cap($('#aProphet').value.trim()||word(2,2));$('#aProphet').value='';
+    const r=newReligion(L,ism(name),C,true,name);
+    pe.faith=r.id;pe.devotion=.9;pe.secular=false;
+    log(L,`And ${C} spoke unto ${name} of the ${pe.name}, and ${name} became a prophet. Their followers call their faith ${r.name}.`,true);
+    G.genesis.push(`The Book of ${name}: ${name} of the ${pe.name}, on ${p.name}, heard the voice of ${C}.`);
+  }else if(kind==='law'){
+    const text=$('#aLaw').value.trim().slice(0,160);$('#aLaw').value='';
+    G.commandments.push(text);
+    for(const x of L.peoples)if(x.faith&&rel(L,x.faith).creator)x.devotion=clamp(x.devotion+.1,0,1);
+    log(L,`${C} decreed: "${text}"`,true);
+  }else if(kind==='miracle'){
+    const r=pe.faith&&rel(L,pe.faith);
+    if(r&&r.creator){pe.devotion=clamp(pe.devotion+.3,0,1);log(L,`${C} worked a wonder among the ${pe.name}, and their faith in ${r.name} burned brighter.`,true);}
+    else if(!L.revealed){
+      if(r){pe.devotion=clamp(pe.devotion+.25,0,1);log(L,`The ${pe.name} saw a wonder and praised ${r.deity}, never knowing its true author.`);}
+      else{pe.secular=false;log(L,`The ${pe.name} saw a wonder and began to ask who sent it.`);}
+    }else if(Math.random()<.6){pe.faith=creatorFaith(L).id;pe.devotion=.6;pe.secular=false;log(L,`The ${pe.name} saw the wonder of ${C} and converted to ${creatorFaith(L).name}.`,true);}
+    else log(L,`The ${pe.name} saw the wonder and dismissed it as a trick of nature.`);
+  }else if(kind==='inspire'){
+    pe.tech+=.6;log(L,`${C} whispered to the dreamers of the ${pe.name}, and they glimpsed ${DISC[Math.min(9,Math.floor(pe.tech))]}.`);
+  }else if(kind==='calamity'){
+    const c=pick(['a great flood','a plague','a famine','an earthquake','fire from the sky']);pe.pop*=.6;
+    const r=pe.faith&&rel(L,pe.faith);
+    if(pe.trait==='pious'||(r&&r.creator)){pe.devotion=clamp(pe.devotion+.2,0,1);log(L,`${C} sent ${c} upon the ${pe.name}, and they repented.`,true);}
+    else{pe.devotion=clamp(pe.devotion-.15,0,1);log(L,`${C} sent ${c} upon the ${pe.name}, and they cursed the heavens.`);}
+  }
+  updateSim(true);
+}
+
+/* ---------- UI ---------- */
+let toastT=0;
+function toast(m,ms=3500){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,ms);}
+
+function setView(v,obj){
+  G.view=v;G.tool='enter';
+  if(v==='universe'){G.gal=G.star=G.planet=null;}
+  if(v==='galaxy'){G.gal=obj;G.star=G.planet=null;}
+  if(v==='system'){G.star=obj;G.planet=null;}
+  if(v==='planet'){G.planet=obj;}
+  renderTop();renderTools();renderPanel();
+}
+function renderTop(){
+  const parts=[`<a data-v="universe">Universe</a>`];
+  if(G.gal)parts.push(G.view==='galaxy'?esc(G.gal.name):`<a data-v="galaxy">${esc(G.gal.name)}</a>`);
+  if(G.star)parts.push(G.view==='system'?esc(G.star.name):`<a data-v="system">${esc(G.star.name)}</a>`);
+  if(G.planet)parts.push(esc(G.planet.name));
+  $('#crumbs').innerHTML=parts.join('<span class="sep">›</span>');
+}
+$('#crumbs').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;if(v==='universe')setView('universe');if(v==='galaxy')setView('galaxy',G.gal);if(v==='system')setView('system',G.star);});
+function back(){if(G.view==='planet')setView('system',G.star);else if(G.view==='system')setView('galaxy',G.gal);else if(G.view==='galaxy')setView('universe');}
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').classList.contains('hide'))$('#modal').classList.add('hide');else if(G.phase==='play'&&document.activeElement.tagName!=='INPUT')back();}});
+
+function renderTools(){
+  const t=$('#tools');
+  if(G.view==='planet'){t.classList.add('hide');return;}
+  t.classList.remove('hide');
+  const b=(tool,label)=>`<button data-tool="${tool}" class="${G.tool===tool?'on':''}">${label}</button>`;
+  let h='',hint='';
+  if(G.view==='universe'){
+    h=b('enter','👁 Enter')+b('galaxy','✦ Create Galaxy')+`<select id="opt"><option value="random">Any shape</option><option value="spiral">Spiral</option><option value="elliptical">Elliptical</option></select>`+b('quasar','◉ Create Quasar');
+    hint=G.tool==='enter'?'Tap a galaxy to enter it.':G.tool==='galaxy'?'Tap empty space to gather light into a galaxy.':'Tap the deep to set a quasar burning.';
+  }else if(G.view==='galaxy'){
+    h=b('enter','👁 Enter')+b('star','✷ Kindle Star')+`<select id="opt"><option value="random">Any class</option>${Object.keys(STAR).map(k=>`<option value="${k}">${k}: ${STAR[k].d}</option>`).join('')}</select>`;
+    hint=G.tool==='enter'?'Tap a star to visit its system.':'Tap inside the galaxy to kindle a star.';
+  }else{
+    h=b('enter','👁 Enter')+b('planet','● Form Planet')+`<select id="opt"><option value="random">Any world</option>${Object.keys(PT).map(k=>`<option value="${k}">${PT[k].label}</option>`).join('')}</select>`;
+    hint=G.tool==='enter'?'Tap a planet to shape it.':'Tap at any distance from the star to set a world in orbit.';
+  }
+  h+=G.view!=='universe'?`<button id="bBack">← Back</button>`:'';
+  t.innerHTML=h+`<div class="hint">${hint}</div>`;
+  if(G.optVal&&$('#opt')&&[...$('#opt').options].some(o=>o.value===G.optVal[G.view]))$('#opt').value=G.optVal[G.view];
+}
+G.optVal={};
+$('#tools').addEventListener('click',e=>{const tool=e.target.dataset.tool;if(tool){G.tool=tool;renderTools();}if(e.target.id==='bBack')back();});
+$('#tools').addEventListener('change',e=>{if(e.target.id==='opt')G.optVal[G.view]=e.target.value;});
+const opt=()=>($('#opt')&&$('#opt').value)||'random';
+
+function renderPanel(){
+  const pn=$('#panel');
+  if(G.view!=='planet'){pn.classList.add('hide');return;}
+  pn.classList.remove('hide');
+  const p=G.planet;
+  if(p.type==='gas'){pn.innerHTML=`<h2>${esc(p.name)}</h2><p class="sub">Gas Giant</p><p>Storms the size of worlds rage here. Nothing can take root, but it shields the inner worlds from falling stones.</p><button id="pBack">← Back to ${esc(G.star.name)}</button>`;return;}
+  if(!p.life){
+    pn.innerHTML=`<h2>${esc(p.name)}</h2><p class="sub">${PT[p.type].label} world · orbiting ${esc(G.star.name)}</p>
+      <p class="small">Shape this world, then breathe life into it.</p>
+      <label>Vegetation</label><select id="eVeg">${Object.keys(VEG).map(v=>`<option${v===p.veg?' selected':''}>${v}</option>`).join('')}</select>
+      <label>Wildlife</label><select id="eFauna">${FAUNA.map(v=>`<option>${v}</option>`).join('')}</select>
+      <label>Your children (intelligent species)</label><select id="eSpecies">${SPECIES.map(v=>`<option>${v}</option>`).join('')}</select>
+      <label>First tribes: <span id="eTn">3</span></label><input id="eTribes" type="range" min="2" max="6" value="3" style="width:100%">
+      <p class="small">Habitability: ${Math.round(PT[p.type].hab*100)}%. Harsh worlds grow slowly.</p>
+      <div class="row"><button id="bSeed" class="primary">🌱 Breathe Life</button><button id="pBack">← Back</button></div>`;
+    $('#eVeg').onchange=e=>p.veg=e.target.value;
+    $('#eTribes').oninput=e=>$('#eTn').textContent=e.target.value;
+    $('#bSeed').onclick=()=>{seedLife(p,$('#eSpecies').value,$('#eFauna').value,+$('#eTribes').value);renderPanel();toast(`${p.name} lives. Watch your children, then decide: reveal yourself, or stay hidden.`,5000);};
+    return;
+  }
+  pn.innerHTML=`<div id="simHead"></div>
+    <div class="row" style="margin:8px 0"><button data-sp="0">⏸ Pause</button><button data-sp="1">▶ Play</button><button data-sp="5">⏩ Fast</button><button id="pBack">← Back</button></div>
+    <h3>Divine acts</h3>
+    <label>Upon the people of</label><select id="aTarget"></select>
+    <div class="grid" style="margin-top:8px">
+      <button data-act="reveal">☀ Reveal Yourself · 30</button><button data-act="miracle">✨ Miracle · 15</button>
+      <button data-act="inspire">💡 Inspire · 10</button><button data-act="calamity">🌊 Calamity · 25</button></div>
+    <label>Anoint a prophet (their faith takes their name)</label>
+    <div class="row"><input id="aProphet" type="text" maxlength="20" placeholder="e.g. Pamela"><button data-act="prophet">Anoint · 20</button></div>
+    <label>Speak a commandment</label>
+    <div class="row"><input id="aLaw" type="text" maxlength="160" placeholder="Thou shalt…"><button data-act="law">Decree · 10</button></div>
+    <div id="simStats"></div><h3>Chronicle</h3><div id="chron" class="chron"></div>`;
+  updateSim(true);
+}
+$('#panel').addEventListener('click',e=>{
+  const d=e.target.dataset;
+  if(e.target.id==='pBack')back();
+  if(d.act)act(d.act);
+  if(d.sp!==undefined){G.paused=d.sp==='0';if(!G.paused)G.speed=+d.sp;updateSim(true);}
+});
+let lastIds='';
+function updateSim(force){
+  const p=G.planet;if(G.view!=='planet'||!p||!p.life||!$('#simHead'))return;
+  const L=p.life;
+  $('#simHead').innerHTML=`<h2>${esc(p.name)}</h2><p class="sub">Year ${L.year} after the Breath · ${L.revealed?`${esc(G.creator)} is revealed`:`${esc(G.creator)} is hidden`}</p>
+    <div class="small">Divine power ${Math.floor(L.power)}/100</div><div class="bar"><i style="width:${L.power}%"></i></div>`;
+  document.querySelectorAll('#panel [data-sp]').forEach(b=>b.classList.toggle('on',G.paused?b.dataset.sp==='0':b.dataset.sp==String(G.speed)));
+  document.querySelectorAll('#panel [data-act]').forEach(b=>b.disabled=L.power<COST[b.dataset.act]||(b.dataset.act==='reveal'&&L.revealed));
+  const ids=L.peoples.map(x=>x.id+x.name).join();
+  if(ids!==lastIds||force){const sel=$('#aTarget'),v=sel.value;sel.innerHTML=L.peoples.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');if(L.peoples.some(x=>x.id==v))sel.value=v;lastIds=ids;}
+  const faiths=L.religions.map(r=>({r,f:L.peoples.filter(x=>x.faith===r.id)})).filter(o=>o.f.length);
+  const secular=L.peoples.filter(x=>!x.faith);
+  $('#simStats').innerHTML=`<h3>Peoples</h3>`+L.peoples.map(x=>{const r=x.faith&&rel(L,x.faith);return `<div class="pe"><span class="dot" style="background:${r?`hsl(${r.hue},80%,60%)`:'#888'}"></span><b>${esc(x.name)}</b> <span class="m">· ${fmt(x.pop)} · ${x.era} · ${x.trait}</span><br><span class="m">${r?`${esc(r.name)} (devotion ${Math.round(x.devotion*100)}%)`:x.secular?'Secular, worships no one':'No faith yet'}</span></div>`;}).join('')
+    +`<h3>Faiths</h3>`+(faiths.length?faiths.map(o=>`<div class="pe"><span class="dot" style="background:hsl(${o.r.hue},80%,60%)"></span><b>${esc(cap(o.r.name))}</b> <span class="m">· ${fmt(o.f.reduce((a,x)=>a+x.pop,0))} faithful<br>worships ${esc(o.r.deity)}${o.r.creator?' (you)':''}${o.r.prophet?` · prophet ${esc(o.r.prophet)}`:''}</span></div>`).join(''):'<p class="small">No faiths yet. Given time, they will look up and wonder.</p>')
+    +(secular.length?`<p class="small">${secular.length} ${secular.length===1?'people worships':'peoples worship'} no one.</p>`:'');
+  $('#chron').innerHTML=L.chron.slice(0,25).map(c=>`<p><span class="y">Y${c.y}</span>${esc(c.txt)}</p>`).join('');
+}
+
+function openBook(){
+  const C=esc(G.creator);let h=`<h2>The Book of ${C}</h2><p style="text-align:center;font-style:italic">as written by the creation</p><h3>Genesis</h3>`;
+  h+=`<p><sup>1</sup>In the beginning there was only darkness. Then ${C} spoke, and there was light.</p>`;
+  G.genesis.forEach((l,i)=>h+=`<p><sup>${i+2}</sup>${esc(l)}</p>`);
+  for(const p of G.living){const L=p.life;if(!L.sacred.length)continue;h+=`<h3>Chronicles of ${esc(p.name)}</h3>`;L.sacred.forEach((l,i)=>h+=`<p><sup>${i+1}</sup>${esc(l)}</p>`);}
+  h+=`<h3>Commandments</h3>`+(G.commandments.length?G.commandments.map((c,i)=>`<p><sup>${i+1}</sup>${esc(c)}</p>`).join(''):`<p><i>${C} has not yet spoken any law.</i></p>`);
+  h+=`<button id="bClose">Close the book</button>`;
+  $('#book').innerHTML=h;$('#modal').classList.remove('hide');$('#bClose').onclick=()=>$('#modal').classList.add('hide');
+}
+$('#bBook').onclick=openBook;
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.add('hide');});
+
+/* ---------- geometry ---------- */
+const galS=g=>Math.min(W,H)*.075*g.size;
+const bigS=()=>Math.min(W,H)*.42;
+const center=()=>[W/2,H/2+10];
+function starPos(g,s){const [x0,y0]=center(),S=bigS(),c=Math.cos(g.rot),n=Math.sin(g.rot);return [x0+(s.x*c-s.y*n)*S,y0+(s.x*n+s.y*c)*S];}
+const sysR=()=>Math.min(W,H)*.44;
+function planetPos(p){const [x0,y0]=center(),a=p.a0+G.t*p.speed,R=sysR();return [x0+Math.cos(a)*p.r*R,y0+Math.sin(a)*p.r*R*.55];}
+function planetLayout(){if(W>800)return [(W-360)/2,H/2+20,Math.min(W-360,H)*.32];return [W/2,H*.28,Math.min(W,H*.5)*.33];}
+
+/* ---------- input ---------- */
+cv.addEventListener('pointerdown',e=>{
+  if(G.phase!=='play')return;
+  const x=e.clientX,y=e.clientY;
+  if(G.view==='universe'){
+    if(G.tool==='galaxy'){makeGalaxy(x/W,y/H,opt());toast(`Light gathers. The galaxy ${G.galaxies.at(-1).name} is born.`);return;}
+    if(G.tool==='quasar'){const q=makeQuasar(x/W,y/H);toast(`The quasar ${q.name} ignites.`);return;}
+    const q=G.quasars.find(q=>Math.hypot(q.x*W-x,q.y*H-y)<16);if(q)return toast(`${q.name}: a quasar, a black hole devouring light and shining brighter than a thousand galaxies.`);
+    const g=G.galaxies.find(g=>Math.hypot(g.x*W-x,g.y*H-y)<galS(g)*1.05);if(g)setView('galaxy',g);
+  }else if(G.view==='galaxy'){
+    const g=G.gal,[x0,y0]=center(),S=bigS();
+    if(G.tool==='star'){
+      const dx=(x-x0)/S,dy=(y-y0)/S;if(Math.hypot(dx,dy)>1.05)return toast('Stars must be kindled within the galaxy.');
+      const c=Math.cos(-g.rot),n=Math.sin(-g.rot),s=makeStar(g,dx*c-dy*n,dx*n+dy*c,opt());toast(`${s.name} is kindled, ${an(STAR[s.cls].d)}.`);return;}
+    const s=g.stars.find(s=>{const [sx,sy]=starPos(g,s);return Math.hypot(sx-x,sy-y)<16;});if(s)setView('system',s);
+  }else if(G.view==='system'){
+    const [x0,y0]=center(),R=sysR();
+    if(G.tool==='planet'){
+      const dx=(x-x0)/R,dy=(y-y0)/(R*.55),r=Math.hypot(dx,dy);
+      if(r<.12)return toast('Too close. It would be swallowed by the star.');if(r>1.15)return toast('Too far. The star cannot hold it.');
+      const p=makePlanet(G.star,r,Math.atan2(dy,dx),opt());toast(`${p.name} takes its place in orbit.`);return;}
+    const p=G.star.planets.find(p=>{const [px,py]=planetPos(p);return Math.hypot(px-x,py-y)<Math.max(14,p.size+6);});if(p)setView('planet',p);
+  }
+});
+
+/* ---------- drawing ---------- */
+function drawBG(a=1){for(const s of BG){cx.fillStyle=`rgba(255,255,255,${(.15+s[2]*.5)*a})`;cx.fillRect(s[0]*W,s[1]*H,s[2]>.9?2:1,s[2]>.9?2:1);}}
+function glow(x,y,r,col,a=1){const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');cx.globalAlpha=a;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,6.3);cx.fill();cx.globalAlpha=1;}
+function drawGalaxy(g,sx,sy,S,dot){
+  glow(sx,sy,S*.55,`hsla(${g.hue},80%,85%,.6)`);
+  const c=Math.cos(g.rot),n=Math.sin(g.rot);
+  for(const p of g.pts){const x=p[0]*c-p[1]*n,y=p[0]*n+p[1]*c;cx.fillStyle=`hsla(${g.hue+p[2]*60-30},70%,${60+p[2]*30}%,${.3+p[2]*.5})`;cx.fillRect(sx+x*S,sy+y*S,dot,dot);}
+}
+function label(t,x,y,col='#e8e0cc',size=12){cx.font=`${size}px Georgia,serif`;cx.textAlign='center';cx.fillStyle=col;cx.fillText(t,x,y);}
+function ring(x,y,r){cx.strokeStyle=`rgba(255,214,122,${.5+.4*Math.sin(G.t*3)})`;cx.lineWidth=2;cx.beginPath();cx.arc(x,y,r,0,6.3);cx.stroke();}
+
+function drawIntro(){
+  cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+  if(G.phase==='void')return;
+  const e=G.t-G.t0;
+  drawBG(clamp((e-1)/3,0,1));
+  for(const p of G.particles){p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy*=.985;const a=clamp(1-e/p.life,0,1);if(a<=0)continue;cx.fillStyle=`hsla(${p.h},100%,${70+p.l}%,${a})`;cx.fillRect(p.x,p.y,p.s,p.s);}
+  glow(W/2,H/2,Math.min(W,H)*(.1+e*.4),'rgba(255,240,210,1)',clamp(1-e/1.6,0,1));
+  if(e<.5){cx.fillStyle=`rgba(255,255,255,${1-e*2})`;cx.fillRect(0,0,W,H);}
+}
+function drawUniverse(){
+  drawBG();
+  for(const q of G.quasars){const x=q.x*W,y=q.y*H,pl=.7+.3*Math.sin(G.t*4+q.ph);
+    cx.strokeStyle=`rgba(170,200,255,${.35*pl})`;cx.lineWidth=2;cx.beginPath();cx.moveTo(x-6,y-40);cx.lineTo(x+6,y+40);cx.stroke();
+    glow(x,y,22*pl,'rgba(200,220,255,.95)');cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,2.5,0,6.3);cx.fill();label(q.name,x,y+34,'#9fb4dd',11);}
+  for(const g of G.galaxies){const S=galS(g);drawGalaxy(g,g.x*W,g.y*H,S,1.4);label(g.name,g.x*W,g.y*H+S+14);if(G.cradle&&G.cradle.g===g)ring(g.x*W,g.y*H,S*1.1);}
+  if(!G.galaxies.length&&!G.quasars.length)label('The void awaits. Choose "Create Galaxy" and tap the darkness.',W/2,H/2,'#8a8270',15);
+}
+function drawGalaxyView(){
+  drawBG(.5);const g=G.gal,[x0,y0]=center(),S=bigS();
+  drawGalaxy(g,x0,y0,S,2);
+  for(const s of g.stars){const [x,y]=starPos(g,s),st=STAR[s.cls];glow(x,y,st.s*2.6,st.c);cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,st.s*.45,0,6.3);cx.fill();
+    label(s.name,x,y+st.s+12,'#e8e0cc',11);if(G.cradle&&G.cradle.s===s)ring(x,y,st.s*2);}
+  if(!g.stars.length)label('This galaxy is only dust and light. Choose "Kindle Star".',x0,H-110,'#8a8270',14);
+}
+function drawPlanetBody(p,x,y,r,rot,detail){
+  const T=PT[p.type];
+  cx.save();cx.beginPath();cx.arc(x,y,r,0,6.3);cx.clip();
+  cx.fillStyle=T.c;cx.fillRect(x-r,y-r,r*2,r*2);
+  if(p.type==='gas'){for(let i=-5;i<=5;i++){cx.fillStyle=`rgba(${i%2?'120,70,40':'250,220,170'},.35)`;cx.fillRect(x-r,y+i*r*.18+Math.sin(rot+i)*r*.03,r*2,r*.1);}}
+  else{const land=p.life||G.planet===p?(['ice','desert','volcanic'].includes(p.type)?T.land:VEG[p.veg]||T.land):T.land;cx.fillStyle=land;
+    for(const b of p.blobs){const lo=b[0]+rot,c=Math.cos(lo);if(c<-.2)continue;const bx=x+Math.sin(lo)*Math.cos(b[1]*.8)*r,by=y+Math.sin(b[1]*.8)*r*.95;cx.beginPath();cx.ellipse(bx,by,Math.max(.5,b[2]*r*Math.max(.15,c)),b[2]*r*.8,0,0,6.3);cx.fill();}}
+  if(detail&&p.life){
+    for(const pe of p.life.peoples){const lo=pe.lon+rot,c=Math.cos(lo);if(c<0)continue;const px=x+Math.sin(lo)*Math.cos(pe.lat*.8)*r,py=y+Math.sin(pe.lat*.8)*r*.95;
+      const rl=pe.faith&&rel(p.life,pe.faith),sz=clamp(Math.log10(pe.pop)*2.2,3,16)*c;
+      if(pe.tech>6)glow(px,py,sz*3,'rgba(255,230,150,.7)');
+      cx.fillStyle=rl?`hsl(${rl.hue},85%,60%)`:'#ddd';cx.beginPath();cx.arc(px,py,sz,0,6.3);cx.fill();
+      cx.strokeStyle='#0008';cx.lineWidth=1;cx.stroke();
+      if(c>.3)label(pe.name,px,py-sz-4,'#fff',11);}
+  }
+  const sh=cx.createRadialGradient(x-r*.4,y-r*.4,r*.2,x,y,r*1.05);sh.addColorStop(0,'rgba(255,255,255,.08)');sh.addColorStop(.7,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.6)');cx.fillStyle=sh;cx.fillRect(x-r,y-r,r*2,r*2);
+  cx.restore();
+}
+function drawSystem(){
+  drawBG(.6);const s=G.star,st=STAR[s.cls],[x0,y0]=center(),R=sysR();
+  for(const p of s.planets){cx.strokeStyle='rgba(255,255,255,.12)';cx.lineWidth=1;cx.beginPath();cx.ellipse(x0,y0,p.r*R,p.r*R*.55,0,0,6.3);cx.stroke();}
+  glow(x0,y0,st.s*9,st.c);cx.fillStyle='#fff';cx.beginPath();cx.arc(x0,y0,st.s*1.6,0,6.3);cx.fill();
+  label(`${s.name} · ${st.d}`,x0,y0+st.s*3+18,'#e8e0cc',13);
+  const sorted=[...s.planets].sort((a,b)=>planetPos(a)[1]-planetPos(b)[1]);
+  for(const p of sorted){const [x,y]=planetPos(p);drawPlanetBody(p,x,y,p.size,G.t*.3,false);label(p.name+(p.life?' ✦':''),x,y+p.size+13,p.life?'#ffd67a':'#cfc7b3',11);if(G.cradle&&G.cradle.p===p)ring(x,y,p.size+7);}
+  if(!s.planets.length)label('No worlds yet. Choose "Form Planet".',x0,H-110,'#8a8270',14);
+}
+function drawPlanetView(){
+  drawBG(.6);const p=G.planet,[x,y,r]=planetLayout();
+  glow(x,y,r*1.35,p.life?'rgba(120,180,255,.35)':'rgba(255,255,255,.12)');
+  drawPlanetBody(p,x,y,r,G.t*.12,true);
+  if(p.life)label(`${p.life.species} · ${p.life.fauna} · ${p.veg}`,x,y+r+26,'#a39c8c',12);
+}
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;G.t+=dt;
+  if(G.phase!=='play'){drawIntro();}
+  else{
+    for(const g of G.galaxies)g.rot+=g.spin*dt;
+    cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+    ({universe:drawUniverse,galaxy:drawGalaxyView,system:drawSystem,planet:drawPlanetView})[G.view]();
+    if(!G.paused&&G.living.length){G.acc+=dt*G.speed;const step=.6;let n=0;while(G.acc>=step&&n++<20){G.acc-=step;G.living.forEach(tick);}if(n)updateSim();}
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- intro ---------- */
+$('#intro').addEventListener('click',()=>{
+  if(G.phase!=='void')return;
+  G.phase='bang';G.t0=G.t;$('#hint').classList.add('hide');
+  for(let i=0;i<1100;i++){const a=rnd(6.28),sp=Math.pow(Math.random(),2)*14+.5;G.particles.push({x:W/2,y:H/2,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rnd(1.5,4.5),h:ri(20,60),l:ri(0,30),s:Math.random()<.1?3:1.5});}
+  setTimeout(()=>$('#title').classList.remove('hide'),1300);
+  setTimeout(()=>{$('#nameForm').classList.remove('hide');$('#nameIn').focus();},3200);
+});
+function begin(preset){
+  G.creator=cap($('#nameIn').value.trim().slice(0,20)||'Marvin');
+  G.phase='play';$('#intro').classList.add('hide');$('#top').classList.remove('hide');
+  if(preset)makePreset();else toast(`Welcome, ${G.creator}. The void is yours. Begin with a galaxy.`,5000);
+  setView('universe');
+}
+$('#bPreset').onclick=e=>{e.stopPropagation();begin(true);};
+$('#bManual').onclick=e=>{e.stopPropagation();begin(false);};
+$('#nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')begin(true);});
+</script>
+</body>
+</html>
